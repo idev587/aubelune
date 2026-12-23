@@ -1,0 +1,17 @@
+# Aubelune
+
+Jeu de rôle 3D solo dans le navigateur, dans le style des MMORPG à l'ancienne : un Berserker explore un monde ouvert, regroupe les ennemis pour les frapper en zone, ramasse du butin et améliore ses armures.
+
+**Jouer : https://idev587.github.io/aubelune/**
+
+## Touches
+
+- W A S D : bouger, Shift : sprint, Espace : sauter
+- Tab : cibler, chiffres : compétences
+- M : carte et téléporteurs, I : sac, V : marchands
+
+## Crédits
+
+- Modèles 3D : KayKit, par Kay Lousberg (CC0)
+- Icônes : game-icons.net (CC BY 3.0)
+- Moteur 3D : Three.js (MIT)
