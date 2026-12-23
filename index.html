@@ -158,6 +158,11 @@ h2, h3 { font-family: Almendra, Georgia, serif; font-weight: 700; margin: 0; lin
 .pied { max-width: 930px; display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-top: 11px; min-height: 34px; } .passives, .objs { grid-template-columns: 1fr 1fr; width: min(760px, 90vw); } .passives .rang > .ic { color: var(--c); } .rang.dort { opacity: .62; } .objs .comp { --t: 46px; }
 @media (max-width: 960px) { .comps { grid-template-columns: 1fr; } .arbre { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); } .passives, .objs { grid-template-columns: 1fr; } }
 @media (max-height: 760px) { .tc { padding: 5px 3px; } .tc .comp { --t: 42px; } .fc { padding: 11px 14px; gap: 4px; } }
+
+/* ----- monnaie : pièces d'or, d'argent et de cuivre ----- */
+.sous { display: inline-flex; gap: 7px; align-items: center; white-space: nowrap; line-height: 1.15; vertical-align: middle; font-family: 'Alegreya Sans', sans-serif; font-variant-numeric: lining-nums; } .pi { display: inline-flex; align-items: center; gap: 3px; font-weight: 900; font-style: normal; color: var(--p); } .pi::after { content: ''; flex: none; width: .74em; height: .74em; border-radius: 50%; background: radial-gradient(circle at 36% 30%, #fff9 0 12%, transparent 34%), radial-gradient(circle, transparent 0 38%, var(--b) 40% 50%, transparent 53%), var(--p); box-shadow: inset 0 0 0 1.5px var(--b); }
+.pi.or { --p: #ffcf4a; --b: #a86a10; } .pi.argent { --p: #dbe6f0; --b: #75889a; } .pi.cuivre { --p: #e99a66; --b: #8a4520; } .cher .pi { color: #ff9d8a; } .bt.fort .sous, .bt .sous { background: #0c222cd9; border-radius: 7px; padding: 1px 7px; } .case .pi input { width: 62px; } .bash span .pi { font-size: 22px; color: var(--p); } .bash span .sous { background: #0c222ca0; border-radius: 9px; padding: 2px 9px; text-shadow: none; }
+.rang small .sous, .l small .sous, h3 small .sous { margin: 0 5px; } .purse { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
 </style>
 </head>
 <body>
@@ -4290,7 +4295,7 @@ const AFFIXES = {
   vit:     { nom: "Vitesse d'attaque", min: 3, max: 8, u: '%' },
   zone:    { nom: 'Dégâts de zone', min: 5, max: 14, u: '%' },
   pvp:     { nom: 'Points de vie', min: 3, max: 9, u: '%' },
-  or:      { nom: 'Or trouvé', min: 6, max: 18, u: '%' },
+  or:      { nom: 'Pièces trouvées', min: 6, max: 18, u: '%' },
   xp:      { nom: 'Expérience', min: 4, max: 10, u: '%' },
   rage:    { nom: 'Rage gagnée', min: 6, max: 18, u: '%' },
   mouv:    { nom: 'Vitesse de déplacement', min: 3, max: 8, u: '%' }
@@ -4346,7 +4351,7 @@ const POUVOIRS = {
   ouragan:   { nom: 'Ouragan', d: 'Tourbillon dure 1,5 seconde de plus.' },
   seisme:    { nom: 'Séisme', d: 'Fracas frappe une deuxième fois, plus large.' },
   meute:     { nom: 'Contre la meute', d: '+3 % de dégâts par ennemi proche (max 45 %).' },
-  midas:     { nom: 'Midas', d: 'Les bashs de 8 ou plus font tomber une bourse d’or.' },
+  midas:     { nom: 'Midas', d: 'Les bashs de 8 ou plus font tomber une bourse pleine de pièces.' },
   colosse:   { nom: 'Colosse', d: 'Cri de guerre réduit aussi les dégâts reçus de 20 % de plus.' }
 };
 
@@ -4414,7 +4419,7 @@ const TALENTS = [
   { id: 'rage', nom: 'Sang chaud', ic: 'eclair', d: '+5 % de rage gagnée', par: { rage: 5 } },
   { id: 'soif', nom: 'Buveur de sang', ic: 'goutte', d: '+0,4 % de vol de vie', par: { vol: .4 } },
   { id: 'preci', nom: 'Œil du loup', ic: 'oeil', d: '+1 % de coup critique', par: { crit: 1 } },
-  { id: 'pille', nom: 'Pillard', ic: 'or', d: '+4 % d’or trouvé', par: { or: 4 } }
+  { id: 'pille', nom: 'Pillard', ic: 'or', d: '+4 % de pièces trouvées', par: { or: 4 } }
 ];
 const TALENT_MAX = 10;
 
@@ -4562,7 +4567,7 @@ const CONQUETES = [
   { id: 'forge', cat: 'Fortune', nom: 'Main sûre', d: 'Réussir des améliorations', cle: 'c_forge', paliers: [5, 30, 100, 300], b: { defp: 2 }, titre: 'Forgeron' },
   { id: 'coffres', cat: 'Fortune', nom: 'Encore un dernier', d: 'Ouvrir des coffres mystère', cle: 'c_coffres', paliers: [3, 20, 80, 250], b: { or: 4 }, titre: 'Flambeur' },
   { id: 'hdv', cat: 'Fortune', nom: 'Fin marchand', d: 'Vendre des objets à l’hôtel de ville', cle: 'c_ventes', paliers: [3, 20, 80, 250], b: { or: 4 }, titre: 'Marchand' },
-  { id: 'or', cat: 'Fortune', nom: 'Coffre-fort', d: 'Gagner de l’or au total', cle: 'c_or', paliers: [2000, 20000, 150000, 1000000], b: { or: 5 }, titre: 'Crésus' },
+  { id: 'or', cat: 'Fortune', nom: 'Coffre-fort', d: 'Pièces gagnées en tout', cle: 'c_or', paliers: [20 * 99, 2 * 9801, 15 * 9801, 100 * 9801], b: { or: 5 }, titre: 'Crésus' },
   { id: 'niveau', cat: 'Aventure', nom: 'Montée en puissance', d: 'Atteindre un niveau', cle: 'm_niveau', paliers: [5, 15, 30, 50], b: { xp: 3 }, titre: 'Vétéran' },
   { id: 'marche', cat: 'Aventure', nom: 'Bonnes bottes', d: 'Parcourir des mètres', cle: 'c_marche', paliers: [2000, 10000, 50000, 200000], b: { mouv: 1 }, titre: 'Vagabond' },
   { id: 'exped', cat: 'Aventure', nom: 'Petit explorateur', d: 'Terminer des expéditions avec ton esprit', cle: 'c_exped', paliers: [1, 10, 40, 150], b: { xp: 3 }, titre: 'Ami des esprits' }
@@ -4573,15 +4578,15 @@ const QUETES = [
   { nom: 'Bienvenue à Aubelune', txt: 'Va parler à la capitaine Elwen, au centre du village.', type: 'parler', cle: 'elwen', n: 1, r: { or: 30, xp: 40 } },
   { nom: 'Des gelées partout', txt: 'Sors par la porte nord et bats 6 gelées dans la prairie.', type: 'fam', cle: 'gelee', n: 6, r: { or: 60, xp: 90, item: ['arme', 1] } },
   { nom: 'Ton premier bash', txt: 'Regroupe des ennemis, lance Tourbillon (2) et tues-en 3 d’un coup.', type: 'bash', n: 3, r: { or: 80, xp: 120, item: ['plastron', 1] } },
-  { nom: 'Chez le forgeron', txt: 'Améliore un objet à +2 chez Baldur.', type: 'plus', n: 2, r: { or: 120, xp: 120, pierres: 6 } },
-  { nom: 'Rouge à pois blancs', txt: 'Bats 8 champignous dans le Bois Champignou, à l’ouest.', type: 'fam', cle: 'champi', n: 8, r: { or: 140, xp: 260, item: ['bottes', 2] } },
-  { nom: 'La Crypte des Oubliés', txt: 'Termine la crypte. Vas-y salle par salle la première fois!', type: 'donjon', cle: 'crypte', n: 1, r: { or: 250, xp: 400, monture: 'sanglier' } },
-  { nom: 'Affaires en or', txt: 'Vends un objet à l’hôtel de ville.', type: 'cpt', cle: 'c_ventes', n: 1, r: { or: 150, xp: 260, coffre: 'argent' } },
-  { nom: 'Lumi part en voyage', txt: 'Termine une expédition avec Lumi, ton esprit.', type: 'cpt', cle: 'c_exped', n: 1, r: { or: 200, xp: 400, pierres: 12 } },
-  { nom: 'Tout le monde en même temps', txt: 'Fais un bash de 12 ennemis. La crypte est parfaite pour ça.', type: 'bash', n: 12, r: { or: 400, xp: 700, item: ['anneau', 3] } },
-  { nom: 'Le Bastion écarlate', txt: 'Renverse le Baron Écarlate, dans les collines à l’est.', type: 'donjon', cle: 'bastion', n: 1, r: { or: 700, xp: 1500, item: ['amulette', 3] } },
-  { nom: 'Casser des cailloux', txt: 'Bats 10 golems sur les Crêtes de Pierre.', type: 'fam', cle: 'golem', n: 10, r: { or: 1200, xp: 3000, coffre: 'or' } },
-  { nom: 'Le grand saut', txt: 'Termine un donjon en Cauchemar.', type: 'cpt', cle: 'd_cauchemar', n: 1, r: { or: 3000, xp: 6000, item: ['arme', 4] } }
+  { nom: 'Chez le forgeron', txt: 'Améliore un objet à +2 chez Baldur.', type: 'plus', n: 2, r: { or: 99, xp: 120, pierres: 6 } },
+  { nom: 'Rouge à pois blancs', txt: 'Bats 8 champignous dans le Bois Champignou, à l’ouest.', type: 'fam', cle: 'champi', n: 8, r: { or: 149, xp: 260, item: ['bottes', 2] } },
+  { nom: 'La Crypte des Oubliés', txt: 'Termine la crypte. Vas-y salle par salle la première fois!', type: 'donjon', cle: 'crypte', n: 1, r: { or: 248, xp: 400, monture: 'sanglier' } },
+  { nom: 'Affaires en or', txt: 'Vends un objet à l’hôtel de ville.', type: 'cpt', cle: 'c_ventes', n: 1, r: { or: 149, xp: 260, coffre: 'argent' } },
+  { nom: 'Lumi part en voyage', txt: 'Termine une expédition avec Lumi, ton esprit.', type: 'cpt', cle: 'c_exped', n: 1, r: { or: 198, xp: 400, pierres: 12 } },
+  { nom: 'Tout le monde en même temps', txt: 'Fais un bash de 12 ennemis. La crypte est parfaite pour ça.', type: 'bash', n: 12, r: { or: 396, xp: 700, item: ['anneau', 3] } },
+  { nom: 'Le Bastion écarlate', txt: 'Renverse le Baron Écarlate, dans les collines à l’est.', type: 'donjon', cle: 'bastion', n: 1, r: { or: 693, xp: 1500, item: ['amulette', 3] } },
+  { nom: 'Casser des cailloux', txt: 'Bats 10 golems sur les Crêtes de Pierre.', type: 'fam', cle: 'golem', n: 10, r: { or: 1188, xp: 3000, coffre: 'or' } },
+  { nom: 'Le grand saut', txt: 'Termine un donjon en Cauchemar.', type: 'cpt', cle: 'd_cauchemar', n: 1, r: { or: 2970, xp: 6000, item: ['arme', 4] } }
 ];
 
 // ---------- Boutiques, coffres, montures, expéditions ----------
@@ -4606,7 +4611,7 @@ const MONTURES = {
 const EXPEDITIONS = [
   { id: 'mine', nom: 'Fouiller la mine', ic: 'pioche', min: 3, d: 'Rapporte des pierres d’âme' },
   { id: 'foret', nom: 'Cueillir en forêt', ic: 'feuille', min: 5, d: 'Rapporte des potions et des parchemins' },
-  { id: 'tresor', nom: 'Chasse au trésor', ic: 'tresor', min: 12, d: 'Rapporte de l’or et parfois un coffre' }
+  { id: 'tresor', nom: 'Chasse au trésor', ic: 'tresor', min: 12, d: 'Rapporte des pièces et parfois un coffre' }
 ];
 
 const CHANCES_FORGE = [100, 100, 95, 85, 72, 60, 48, 36, 26, 18]; // de +0→+1 à +9→+10
@@ -4621,7 +4626,7 @@ const PHRASES = {
   mort: ['aie', 'F', 'ça arrive {nom}', 'courage {nom}'],
   salut: ['salut {nom}!', 'yo {nom}', 'hey :)', 'coucou {nom}, ça farm?'],
   donjon: ['la crypte se fait bien en solo, regroupe tout avant la grille du boss', 'commence en normal puis reviens tout basher en difficile', 'pour un rang S faut presque tout regrouper d’un coup', 'le bastion est plus dur, vise le niveau 9'],
-  vendre: ['regarde la cote à l’hôtel de ville, si tu vends 10 % sous ça part vite', 'achète sous la cote et revends, c’est de l’or gratuit', 'les épiques partent bien en ce moment'],
+  vendre: ['regarde la cote à l’hôtel de ville, si tu vends 10 % sous ça part vite', 'achète sous la cote et revends, c’est de l’argent gratuit', 'les épiques partent bien en ce moment'],
   bash: ['gros bash {nom}!!', '{nom} a tout nettoyé lol', 'c’était stylé ça {nom}', 'je veux la même arme que {nom}'],
   aide: ['Tab pour cibler, 2 pour tourbillon, et tu tournes au milieu du tas', 'va voir Baldur pour améliorer ton arme, ça change tout', 'mets tes talents (T), beaucoup l’oublient', 'clique une pierre de téléportation sur la carte (M)'],
   autre: ['haha', 'ouais carrément', 'pas faux', 'je sais pas trop, demande à Elwen', 'bon je retourne farm', 'trop vrai', 'on verra ça après le roi gelée']
@@ -4631,6 +4636,25 @@ const PAROLES_PNJ = {
   nuit: ['Brr, je rentre.', 'Les lucioles sont belles ce soir.', 'Bonne nuit, aventurier.', 'On dit que la crypte chante la nuit.'],
   pluie: ['Encore de la pluie!', 'Vite, à l’abri!', 'Au moins, ça arrose les choux.'],
   enfant: ['Tu m’attraperas pas!', 'Moi aussi j’aurai une grosse hache!', 'Hihi!', 'C’est toi le Berserker?!']
+};
+
+</script>
+<script>
+// ---------- La monnaie, comme dans Grand Fantasia : cuivre, argent, or ----------
+// Partout dans le jeu (S.or, prix, butin), un montant est compté en cuivres. Ici, on le découpe et on l'affiche.
+const PIECE = 99; // 99 cuivres = 1 argent, 99 argents = 1 or
+const COUL_PIECE = { or: '#ffcf4a', argent: '#dbe6f0', cuivre: '#e08e58' };
+const decoupe = (n) => { n = Math.max(0, Math.round(n)); return [['or', Math.floor(n / PIECE / PIECE)], ['argent', Math.floor(n / PIECE) % PIECE], ['cuivre', n % PIECE]]; };
+const enCuivres = (or, argent, cuivre) => (or * PIECE + argent) * PIECE + cuivre;
+// en texte : « 2 or, 15 argents, 40 cuivres »
+const sous = (n) => decoupe(n).filter(p => p[1]).map(([k, v]) => fmt(v) + ' ' + k + (k !== 'or' && v > 1 ? 's' : '')).join(', ') || '0 cuivre';
+// en pièces dessinées; tout : montre aussi les zéros (dans la bourse)
+const pieces = (n, tout) => { const L = decoupe(n), M = tout ? L : L.filter(p => p[1]); return `<span class="sous" aria-label="${sous(n)}">${(M.length ? M : [L[2]]).map(([k, v]) => `<span class="pi ${k}">${fmt(v)}</span>`).join('')}</span>`; };
+// un prix facile à lire : jamais « 8 argents 37 cuivres »
+const rond = (n) => {
+  n = Math.max(1, Math.round(n)); if (n < 20) return n; if (n < 95) return Math.round(n / 5) * 5;
+  if (n < PIECE * 10) { const a = Math.floor(n / PIECE), c = Math.round(n % PIECE / 10) * 10; return c > 90 ? (a + 1) * PIECE : a * PIECE + c; }
+  let a = Math.round(n / PIECE), o = Math.floor(a / PIECE), r = a % PIECE; if (o || r > 50) r = Math.round(r / 5) * 5; if (r > 95) { o++; r = 0; } return (o * PIECE + r) * PIECE;
 };
 
 </script>
@@ -6361,7 +6385,7 @@ function verifieConquetes(cle) {
     }
   }
 }
-const NOMS_BONUS = { atkp: 'de dégâts', pvp: 'de PV', defp: 'de défense', crit: 'de coup critique', critd: 'de dégâts critiques', or: 'd’or trouvé', xp: 'd’expérience', zone: 'de dégâts de zone', mouv: 'de vitesse', rage: 'de rage', vol: 'de vol de vie', vit: 'de vitesse d’attaque', recup: 'de recharge plus rapide' };
+const NOMS_BONUS = { atkp: 'de dégâts', pvp: 'de PV', defp: 'de défense', crit: 'de coup critique', critd: 'de dégâts critiques', or: 'de pièces trouvées', xp: 'd’expérience', zone: 'de dégâts de zone', mouv: 'de vitesse', rage: 'de rage', vol: 'de vol de vie', vit: 'de vitesse d’attaque', recup: 'de recharge plus rapide' };
 const bonusTexte = (b) => Object.entries(b).map(([k, v]) => '+' + pct(v) + ' ' + NOMS_BONUS[k]).join(', ');
 
 // ----- quêtes -----
@@ -6380,7 +6404,7 @@ const Quetes = {
   },
   finit() {
     const q = this.act, S = G.save, r = q.r; Son.joue('niveau');
-    const gains = [fmt(r.or) + ' or', fmt(r.xp) + ' XP'];
+    const gains = [sous(r.or), fmt(r.xp) + ' XP'];
     Objets.or(r.or); if (r.pierres) { S.pierres += r.pierres; gains.push(r.pierres + ' pierres d’âme'); }
     if (r.coffre) { S.coffres[r.coffre]++; gains.push(COFFRES[r.coffre].nom); }
     if (r.item) { const it = Objets.cree({ niv: S.niv, slot: r.item[0], rar: r.item[1] }); Objets.ajoute(it, true); UI.butin(it); gains.push(it.nom); }
@@ -6398,10 +6422,10 @@ const Quetes = {
       if (T === 'fam') { const but = randi(3, 6) * 4; p = { type: 'fam', cle: fam, but, txt: 'Bats ' + but + ' ' + FAMILLES[fam] }; }
       else if (T === 'bash') { const but = clamp(randi(5, 8 + Math.floor(n / 2)), 5, 25); p = { type: 'bash', but, txt: 'Fais un bash de ' + but + ' ennemis' }; }
       else { const d = n >= 9 ? pick(['crypte', 'bastion']) : 'crypte', but = randi(1, 2); p = { type: 'donjon', cle: d, but, txt: 'Termine ' + (d === 'crypte' ? 'la Crypte' : 'le Bastion') + (but > 1 ? ' ' + but + ' fois' : '') }; }
-      p.n = 0; p.or = Math.round((60 + 24 * n) * rand(.9, 1.3) * (T === 'donjon' ? 1.6 : 1)); p.xp = Math.round(xpPour(n) * .12); p.coffre = chance(.3) ? 'bronze' : ''; S.primes.push(p);
+      p.n = 0; p.or = rond((60 + 24 * n) * rand(.9, 1.3) * (T === 'donjon' ? 1.6 : 1)); p.xp = Math.round(xpPour(n) * .12); p.coffre = chance(.3) ? 'bronze' : ''; S.primes.push(p);
     }
   },
-  touche(i) { const S = G.save, p = S.primes[i]; if (!p?.fait) return; S.primes.splice(i, 1); Objets.or(p.or); if (p.coffre) S.coffres.bronze++; Son.joue('or'); UI.note('+' + fmt(p.or) + ' or' + (p.coffre ? ' et un coffre de bronze' : ''), 'bien'); this.primes(); Progres.xp(p.xp); UI.majTout(); }
+  touche(i) { const S = G.save, p = S.primes[i]; if (!p?.fait) return; S.primes.splice(i, 1); Objets.or(p.or); if (p.coffre) S.coffres.bronze++; Son.joue('or'); UI.note('+' + sous(p.or) + (p.coffre ? ' et un coffre de bronze' : ''), 'bien'); this.primes(); Progres.xp(p.xp); UI.majTout(); }
 };
 Bus.on('cpt', (c) => Quetes.avance('cpt', c, 1));
 
@@ -6427,12 +6451,12 @@ const Progres = {
 
 // ----- forge -----
 const Forge = {
-  cout: (it) => ({ or: Math.round(10 * Math.pow(1.1, it.niv) * Math.pow(it.plus + 1, 1.35) * (1 + it.rar * .25)), pierres: 1 + Math.floor(it.plus * .8) + (it.rar > 2 ? 1 : 0) }),
+  cout: (it) => ({ or: rond(10 * Math.pow(1.1, it.niv) * Math.pow(it.plus + 1, 1.35) * (1 + it.rar * .25)), pierres: 1 + Math.floor(it.plus * .8) + (it.rar > 2 ? 1 : 0) }),
   chance: (it) => Math.min(100, CHANCES_FORGE[it.plus] + 3 * (G.save.travaux.forge || 0)),
   tente(it, parchemin) {
     const S = G.save, c = this.cout(it);
     if (it.plus >= 10) return null;
-    if (S.or < c.or || S.pierres < c.pierres) { UI.note(S.or < c.or ? 'Pas assez d’or.' : 'Pas assez de pierres d’âme. Recycle des objets!', 'mal'); Son.joue('non'); return null; }
+    if (S.or < c.or || S.pierres < c.pierres) { UI.note(S.or < c.or ? 'Tu n’as pas assez de pièces.' : 'Pas assez de pierres d’âme. Recycle des objets!', 'mal'); Son.joue('non'); return null; }
     if (parchemin && S.parch < 1) parchemin = false;
     S.or -= c.or; S.pierres -= c.pierres;
     const ok = chance(this.chance(it) / 100);
@@ -6447,12 +6471,12 @@ const Forge = {
 const Marche = {
   annonces: [], t: 0,
   tendance: (cle) => { const k = [...cle].reduce((a, c) => a + c.charCodeAt(0), 0), t = (G.save.temps || 0) / 600; return 1 + Math.sin(t * 1.3 + k) * .16 + Math.sin(t * .47 + k * 2.1) * .12; },
-  cote(it) { return Math.round(Objets.valeur(it) * 3.1 * this.tendance(it.slot + it.rar)); },
+  cote(it) { return rond(Objets.valeur(it) * 3.1 * this.tendance(it.slot + it.rar)); },
   MAT: { pierres: { nom: 'pierres d’âme', ic: 'pierre', p: 9 }, parch: { nom: 'parchemins de protection', ic: 'parchemin', p: 260 }, potions: { nom: 'potions', ic: 'potion', p: 14 } },
   coteMat(m) { return this.MAT[m].p * (m === 'pierres' ? 1 + G.save.niv * .07 : m === 'parch' ? 1 + G.save.niv * .05 : 1 + G.save.niv * .05) * this.tendance(m); },
   nouvelle() {
     const n = G.save.niv, bon = chance(.2), k = bon ? rand(.5, .76) : rand(.86, 1.6), a = { v: pick(NOMS_BOTS), id: Math.random().toString(36).slice(2), bon };
-    if (chance(.22)) { a.mat = weighted({ pierres: 6, parch: 2, potions: 2 }); a.n = a.mat === 'parch' ? randi(1, 3) : randi(2, 10) * 5; a.cote = Math.round(this.coteMat(a.mat) * a.n); }
+    if (chance(.22)) { a.mat = weighted({ pierres: 6, parch: 2, potions: 2 }); a.n = a.mat === 'parch' ? randi(1, 3) : randi(2, 10) * 5; a.cote = rond(this.coteMat(a.mat) * a.n); }
     else { a.it = Objets.cree({ niv: Math.max(1, n + randi(-3, 2)), rar: +weighted({ 0: 14, 1: 38, 2: 34, 3: 12, 4: 2 }), set: chance(.12) ? pick(['ossuaire', 'ecarlate']) : undefined }); if (chance(.3)) a.it.plus = randi(1, 6); a.cote = this.cote(a.it); }
     a.prix = Math.max(3, Math.round(a.cote * k)); return a;
   },
@@ -6462,12 +6486,12 @@ const Marche = {
     for (let i = this.annonces.length - 1; i >= 0; i--) { const a = this.annonces[i], r = a.prix / a.cote; if (chance(r < .8 ? .045 : r < 1.1 ? .05 : .025)) { this.annonces.splice(i, 1); ch = true; } }
     while (this.annonces.length < 22) { this.annonces.unshift(this.nouvelle()); ch = true; }
     const M = G.save.miennes;
-    for (let i = M.length - 1; i >= 0; i--) { const a = M[i], r = a.prix / this.cote(a.it); if (chance(clamp(.42 * Math.exp(-(r - .8) * 4.4), 0, .6))) { M.splice(i, 1); const net = Math.round(a.prix * .95), ach = pick(NOMS_BOTS); Objets.or(net); compte('c_ventes'); Son.joue('or'); UI.note(ach + ' a acheté « ' + Objets.nom(a.it) + ' » : +' + fmt(net) + ' or', 'bien'); UI.chat('systeme', '', ach + ' a acheté ton objet « ' + Objets.nom(a.it) + ' » pour ' + fmt(a.prix) + ' or (5 % de taxe).'); ch = true; } }
+    for (let i = M.length - 1; i >= 0; i--) { const a = M[i], r = a.prix / this.cote(a.it); if (chance(clamp(.42 * Math.exp(-(r - .8) * 4.4), 0, .6))) { M.splice(i, 1); const net = Math.round(a.prix * .95), ach = pick(NOMS_BOTS); Objets.or(net); compte('c_ventes'); Son.joue('or'); UI.note(ach + ' a acheté « ' + Objets.nom(a.it) + ' » : +' + sous(net), 'bien'); UI.chat('systeme', '', ach + ' a acheté ton objet « ' + Objets.nom(a.it) + ' » pour ' + sous(a.prix) + ' (5 % de taxe).'); ch = true; } }
     if (ch) UI.maj('hdv');
   },
   achete(id) {
     const i = this.annonces.findIndex(a => a.id === id), a = this.annonces[i], S = G.save; if (!a) return UI.note('Trop tard, quelqu’un l’a acheté.', 'mal');
-    if (S.or < a.prix) { Son.joue('non'); return UI.note('Pas assez d’or.', 'mal'); }
+    if (S.or < a.prix) { Son.joue('non'); return UI.note('Tu n’as pas assez de pièces.', 'mal'); }
     if (a.it && S.inv.length >= Objets.PLACES) return UI.note('Ton sac est plein.', 'mal');
     S.or -= a.prix; this.annonces.splice(i, 1); if (a.it) { Objets.ajoute(a.it, true); UI.butin(a.it); } else { S[a.mat] += a.n; UI.note('+' + a.n + ' ' + this.MAT[a.mat].nom, 'bien'); }
     Son.joue('or'); UI.majTout();
@@ -6478,7 +6502,7 @@ const Marche = {
 
 // ----- coffres mystère (seulement avec l'or du jeu) -----
 const Coffres = {
-  achete(t) { const C = COFFRES[t]; if (G.save.or < C.prix) { Son.joue('non'); return UI.note('Pas assez d’or.', 'mal'); } G.save.or -= C.prix; G.save.coffres[t]++; Son.joue('or'); UI.majTout(); },
+  achete(t) { const C = COFFRES[t]; if (G.save.or < C.prix) { Son.joue('non'); return UI.note('Tu n’as pas assez de pièces.', 'mal'); } G.save.or -= C.prix; G.save.coffres[t]++; Son.joue('or'); UI.majTout(); },
   tire(t) {
     const S = G.save, C = COFFRES[t]; if (S.coffres[t] < 1 || S.inv.length >= Objets.PLACES) { if (S.inv.length >= Objets.PLACES) UI.note('Ton sac est plein.', 'mal'); return null; }
     S.coffres[t]--; let rar = +weighted(C.chances); S.pitie = rar >= 3 ? 0 : S.pitie + 1;
@@ -6497,7 +6521,7 @@ const Exped = {
     const S = G.save, x = S.comp.exped; if (!this.finie()) return; const n = S.comp.niv, g = []; S.comp.exped = null;
     if (x.id === 'mine') { const p = 6 + Math.round(n * 1.2) + randi(0, 5); S.pierres += p; g.push(p + ' pierres d’âme'); }
     if (x.id === 'foret') { const p = randi(3, 6); S.potions += p; g.push(p + ' potions'); if (chance(.55)) { S.parch++; g.push('1 parchemin de protection'); } }
-    if (x.id === 'tresor') { const o = Math.round((90 + 42 * n) * rand(.8, 1.4)); Objets.or(o); g.push(fmt(o) + ' or'); const t = weighted({ bronze: 60, argent: 32, or: 8 }); S.coffres[t]++; g.push(COFFRES[t].nom); }
+    if (x.id === 'tresor') { const o = rond((90 + 42 * n) * rand(.8, 1.4)); Objets.or(o); g.push(sous(o)); const t = weighted({ bronze: 60, argent: 32, or: 8 }); S.coffres[t]++; g.push(COFFRES[t].nom); }
     Son.joue('epique'); UI.banniere('Lumi est de retour!', 'Elle rapporte ' + g.join(' et '), 'conq'); compte('c_exped'); UI.majTout();
   }
 };
@@ -6779,13 +6803,13 @@ const Butin = {
   tombe(x, z, o) { // o: {or} ou {it} ou {pierres} ou {coffre} ou {parch}
     const L = G.dungeon || Monde, a = rand(TAU), r = rand(.6, 2), e = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r, x0: x, z0: z, t: 0, ...o }; L.repousse(e, .4); e.y = L.h(e.x, e.z);
     const M = o.or ? ['coin_stack_small', .55] : o.pierres ? null : o.parch ? ['key', .7] : o.coffre ? ['chest', .5] : ['trunk_medium_A', .62];
-    const m = e.m = M ? new THREE.Mesh(Modeles.piece(M[0]), Monde.matDecor) : new THREE.Mesh(this._g ||= new THREE.OctahedronGeometry(.24, 0), this._m ||= new THREE.MeshLambertMaterial({ color: '#8ef3ff', emissive: '#2fb5d6', emissiveIntensity: .7 }));
-    m.castShadow = true; if (M) m.scale.setScalar(M[1]); G.scene.add(m);
+    const u = o.or && decoupe(o.or).find(p => p[1])[0], m = e.m = M ? new THREE.Mesh(Modeles.piece(M[0]), u ? (this._mp ||= {})[u] ||= new THREE.MeshLambertMaterial({ color: COUL_PIECE[u], emissive: COUL_PIECE[u], emissiveIntensity: u === 'cuivre' ? .1 : .22 }) : Monde.matDecor) : new THREE.Mesh(this._g ||= new THREE.OctahedronGeometry(.24, 0), this._m ||= new THREE.MeshLambertMaterial({ color: '#8ef3ff', emissive: '#2fb5d6', emissiveIntensity: .7 }));
+    m.castShadow = true; if (M) m.scale.setScalar(M[1] * (u === 'cuivre' ? .82 : u === 'or' ? 1.35 : 1)); if (u === 'or') { const b = e.b = new THREE.Mesh(FX.gRayon, FX.matLum('#ffcf4a', .7, true)); b.scale.set(1.4, 2.6, 1.4); b.position.set(e.x, e.y, e.z); G.scene.add(b); } G.scene.add(m);
     if (o.it && o.it.rar > 0) { const c = RARETES[o.it.rar].coul, b = e.b = new THREE.Mesh(FX.gRayon, FX.matLum(c, .85, true)); b.scale.set(1.6, [0, 2.2, 3.4, 6, 10][o.it.rar], 1.6); G.scene.add(b); b.position.set(e.x, e.y, e.z); if (o.it.rar >= 3) { FX.colonne(e.x, e.y, e.z, c, 1, 12, 1.2); } }
     G.loot.push(e);
   },
   prend(e) {
-    if (e.or) { Objets.or(e.or); Son.joue('or'); Ecran.nombre({ x: e.x, y: e.y, z: e.z, haut: .8 }, '+' + fmt(e.or), '#ffd94d', .8); }
+    if (e.or) { Objets.or(e.or); Son.joue('or'); Ecran.monnaie({ x: e.x, y: e.y, z: e.z, haut: .8 }, e.or); }
     if (e.pierres) { G.save.pierres += e.pierres; Son.joue('objet'); Ecran.nombre({ x: e.x, y: e.y, z: e.z, haut: .8 }, '+' + e.pierres + ' pierre' + (e.pierres > 1 ? 's' : ''), '#8ef3ff', .8); }
     if (e.parch) { G.save.parch += e.parch; UI.note('+' + e.parch + ' parchemin de protection', 'bien'); Son.joue('objet'); }
     if (e.coffre) { G.save.coffres[e.coffre]++; UI.note('+1 ' + COFFRES[e.coffre].nom, 'bien'); Son.joue('objet'); }
@@ -7204,12 +7228,12 @@ const EFFETS = {
   force:   { nom: 'Élixir de force',    ic: 'elForce',   coul: '#ff8a6a', min: 10, prix: 70, d: '+15 % de dégâts', b: { atkp: 15 } },
   roche:   { nom: 'Élixir de roche',    ic: 'elRoche',   coul: '#c9b79a', min: 10, prix: 60, d: '+25 % de défense', b: { defp: 25 } },
   sagesse: { nom: 'Élixir de sagesse',  ic: 'elSagesse', coul: '#8fc8ff', min: 10, prix: 80, d: '+25 % d’expérience', b: { xp: 25 } },
-  fortune: { nom: 'Élixir de fortune',  ic: 'elFortune', coul: '#7ee8a0', min: 10, prix: 130, d: '+30 % d’or trouvé', b: { or: 30 } },
+  fortune: { nom: 'Élixir de fortune',  ic: 'elFortune', coul: '#7ee8a0', min: 10, prix: 130, d: '+30 % de pièces trouvées', b: { or: 30 } },
   vent:    { nom: 'Élixir du vent',     ic: 'elVent',    coul: '#b8f4ff', min: 10, prix: 60, d: '+15 % de vitesse', b: { mouv: 15 } },
   ragout:  { nom: 'Ragoût du bûcheron', ic: 'ragout',    coul: '#e0a060', min: 20, prix: 55, repas: true, d: '+12 % de points de vie', b: { pvp: 12 } },
   roti:    { nom: 'Rôti de sanglier',   ic: 'roti',      coul: '#e88a6a', min: 20, prix: 75, repas: true, d: '+8 % de dégâts et +10 % de dégâts critiques', b: { atkp: 8, critd: 10 } },
   tarte:   { nom: 'Tarte aux étoiles',  ic: 'tarte',     coul: '#ffd98a', min: 20, prix: 65, repas: true, d: '+12 % d’expérience', b: { xp: 12 } },
-  festin:  { nom: 'Festin d’Aubelune',  ic: 'festin',    coul: '#ffb35c', min: 20, prix: 220, repas: true, d: '+10 % de PV, +8 % de dégâts, +10 % d’or et d’expérience', b: { pvp: 10, atkp: 8, or: 10, xp: 10 } }
+  festin:  { nom: 'Festin d’Aubelune',  ic: 'festin',    coul: '#ffb35c', min: 20, prix: 220, repas: true, d: '+10 % de PV, +8 % de dégâts, +10 % de pièces et d’expérience', b: { pvp: 10, atkp: 8, or: 10, xp: 10 } }
 };
 const ELIXIRS = Object.keys(EFFETS).filter(k => !EFFETS[k].repas), REPAS = Object.keys(EFFETS).filter(k => EFFETS[k].repas);
 
@@ -7247,7 +7271,7 @@ const TRAVAUX = [
   { id: 'caserne', nom: 'Caserne', ic: 'caserne', d: '+2 % de dégâts', b: { atkp: 2 } },
   { id: 'temple', nom: 'Temple', ic: 'temple', d: '+3 % de points de vie', b: { pvp: 3 } },
   { id: 'biblio', nom: 'Bibliothèque', ic: 'biblio', d: '+4 % d’expérience', b: { xp: 4 } },
-  { id: 'banque', nom: 'Banque', ic: 'banque', d: '+4 % d’or trouvé', b: { or: 4 } },
+  { id: 'banque', nom: 'Banque', ic: 'banque', d: '+4 % de pièces trouvées', b: { or: 4 } },
   { id: 'porte', nom: 'Porte fortifiée', ic: 'porte', d: '+3 % de défense', b: { defp: 3 } }
 ];
 const TRAVAUX_MAX = 5;
@@ -7256,7 +7280,7 @@ const LUMI_POUVOIRS = [
   { niv: 5, nom: 'Petites ailes rapides', d: 'Ramasse le butin de deux fois plus loin.' },
   { niv: 10, nom: 'Étincelles', d: 'Attaque ta cible toutes les 2 secondes.' },
   { niv: 15, nom: 'Grand souffle', d: 'Te soigne deux fois plus.' },
-  { niv: 20, nom: 'Bonne étoile', d: '+15 % d’or trouvé et d’expérience.' }
+  { niv: 20, nom: 'Bonne étoile', d: '+15 % de pièces trouvées et d’expérience.' }
 ];
 const LUMI_COUL = ['#7ff0e6', '#8dff9a', '#ffe27a', '#ffa3d0', '#c9a0ff'];
 
@@ -7272,7 +7296,7 @@ const Commerce = {
 
   // ----- prix -----
   remise: () => 1 - .03 * (G.save.travaux.marche || 0),
-  prix(base) { return Math.max(1, Math.round(base * this.remise())); },
+  prix(base) { return rond(base * this.remise()); },
   prixEffet(id) { return this.prix(EFFETS[id].prix * (1 + G.save.niv * .13)); },
   prixPotion() { return this.prix(10 + G.save.niv * 1.4); },
   prixRage() { return this.prix(22 + G.save.niv * 2.6); },
@@ -7281,7 +7305,7 @@ const Commerce = {
   prixSac() { return this.prix([500, 1500, 4000, 10000][(G.save.places - 60) / 10] || 0); },
 
   paie(or, pierres = 0) {
-    const S = G.save; if (S.or < or) { Son.joue('non'); UI.note('Il te manque ' + fmt(or - S.or) + ' or.', 'mal'); return false; }
+    const S = G.save; if (S.or < or) { Son.joue('non'); UI.note('Il te manque ' + sous(or - S.or) + '.', 'mal'); return false; }
     if (S.pierres < pierres) { Son.joue('non'); UI.note('Il te manque ' + fmt(pierres - S.pierres) + ' pierres d’âme. Recycle des objets!', 'mal'); return false; }
     S.or -= or; S.pierres -= pierres; if (or) compte('c_depense', or); UI.maj('or'); return true;
   },
@@ -7293,8 +7317,8 @@ const Commerce = {
     const p = P[quoi]; if (!p || !this.paie(p[0] * n)) return; p[1](); Son.joue('or'); UI.note('+' + n + ' ' + (n > 1 ? p[2].replace(/^\S+/, m => m + 's') : p[2]), 'bien'); UI.majTout(); Sauve.ecrit();
   },
   agrandit() { const S = G.save; if (S.places >= 100) return; if (!this.paie(this.prixSac())) return; S.places += 10; Son.joue('quete'); UI.banniere('Sac agrandi', S.places + ' places maintenant', 'quete'); UI.majTout(); Sauve.ecrit(); },
-  vend(it) { if (it.verrou) return UI.note('Cet objet est verrouillé.', 'mal'); const v = Objets.vend(it); this.rachat.unshift({ it, v }); this.rachat.length = Math.min(8, this.rachat.length); UI.note('+' + fmt(v) + ' or', 'bien'); },
-  vendTout(r) { const L = G.save.inv.filter(i => i.rar <= r && !i.verrou && !i.plus && !i.pouv); if (!L.length) return UI.note('Rien à vendre.'); let t = 0; for (const it of L) { Objets.retire(it); const v = Objets.valeur(it); t += v; this.rachat.unshift({ it, v }); } this.rachat.length = Math.min(8, this.rachat.length); Objets.or(t); Son.joue('or'); UI.note(L.length + ' objet' + (L.length > 1 ? 's' : '') + ' vendu' + (L.length > 1 ? 's' : '') + ' : +' + fmt(t) + ' or', 'bien'); UI.majTout(); },
+  vend(it) { if (it.verrou) return UI.note('Cet objet est verrouillé.', 'mal'); const v = Objets.vend(it); this.rachat.unshift({ it, v }); this.rachat.length = Math.min(8, this.rachat.length); UI.note('+' + sous(v), 'bien'); },
+  vendTout(r) { const L = G.save.inv.filter(i => i.rar <= r && !i.verrou && !i.plus && !i.pouv); if (!L.length) return UI.note('Rien à vendre.'); let t = 0; for (const it of L) { Objets.retire(it); const v = Objets.valeur(it); t += v; this.rachat.unshift({ it, v }); } this.rachat.length = Math.min(8, this.rachat.length); Objets.or(t); Son.joue('or'); UI.note(L.length + ' objet' + (L.length > 1 ? 's' : '') + ' vendu' + (L.length > 1 ? 's' : '') + ' : +' + sous(t), 'bien'); UI.majTout(); },
   rachete(i) { const r = this.rachat[i], S = G.save; if (!r) return; if (S.inv.length >= Objets.PLACES) return UI.note('Ton sac est plein.', 'mal'); if (!this.paie(r.v)) return; this.rachat.splice(i, 1); S.inv.push(r.it); Son.joue('equipe'); UI.majTout(); },
 
   // ----- élixirs, repas, potions de rage -----
@@ -7324,7 +7348,7 @@ const Commerce = {
     UI.propo = { id: it.id, aff, neuf: a, val: Math.round(rand(A.min, A.max) * (.8 + Math.min(it.niv, 30) / 55) * 10) / 10 }; Son.joue('forge'); UI.fen('baldur'); UI.majTout();
   },
   choisitBonus(prend) { const p = UI.propo, it = UI.trouve(p?.id); UI.propo = null; if (it && prend) { const n = {}; for (const a in it.aff) if (a === p.aff) n[p.neuf] = p.val; else n[a] = it.aff[a]; it.aff = n; Son.joue('equipe'); G.player.recalcule(); } UI.majTout(); Sauve.ecrit(); },
-  coutRarete: (it) => ({ pierres: [8, 22, 60, 170][it.rar], or: Math.round(40 * Math.pow(1.1, it.niv) * [1, 3, 9, 30][it.rar]) }),
+  coutRarete: (it) => ({ pierres: [8, 22, 60, 170][it.rar], or: rond(40 * Math.pow(1.1, it.niv) * [1, 3, 9, 30][it.rar]) }),
   monteRarete(it) {
     if (it.rar >= 4) return; const c = this.coutRarete(it); if (!this.paie(c.or, c.pierres)) return; const k = RARETES[it.rar + 1].mult / RARETES[it.rar].mult; it.rar++; for (const s in it.b) it.b[s] = Math.max(it.b[s] + 1, Math.round(it.b[s] * k));
     const L = Object.keys(AFFIXES).filter(a => !(a in it.aff) && (a !== 'mouv' || it.slot === 'bottes')), a = pick(L), A = AFFIXES[a]; it.aff[a] = Math.round(rand(A.min, A.max) * (.8 + Math.min(it.niv, 30) / 55) * 10) / 10; if (it.rar === 4) { it.pouv = pick(Object.keys(POUVOIRS)); it.nom = POUVOIRS[it.pouv].nom + ', ' + it.nom.charAt(0).toLowerCase() + it.nom.slice(1); }
@@ -7345,7 +7369,7 @@ const Commerce = {
   teint(c) { const S = G.save; if (!c) S.teinture = ''; else if (S.teintures.includes(c)) S.teinture = S.teinture === c ? '' : c; else { if (!this.paie(this.prix(PRIX_TEINTURE))) return; S.teintures.push(c); S.teinture = c; } Son.joue('equipe'); G.player.habille(); UI.majTout(); Sauve.ecrit(); },
 
   // ----- bureau de change -----
-  changePierres(n) { const S = G.save; if (S.pierres < n) return UI.note('Tu n’as pas assez de pierres d’âme.', 'mal'); S.pierres -= n; const o = this.valeurPierres(n); Objets.or(o); Son.joue('or'); UI.note('+' + fmt(o) + ' or', 'bien'); UI.majTout(); },
+  changePierres(n) { const S = G.save; if (S.pierres < n) return UI.note('Tu n’as pas assez de pierres d’âme.', 'mal'); S.pierres -= n; const o = this.valeurPierres(n); Objets.or(o); Son.joue('or'); UI.note('+' + sous(o), 'bien'); UI.majTout(); },
   valeurPierres: (n) => Math.round(Marche.coteMat('pierres') * .7 * n),
 
   // ----- Lumi -----
@@ -7376,7 +7400,7 @@ const PNJS = [
   { id: 'oriane', nom: 'Oriane', role: 'Marchande', ic: 'potion', x: -15.6, z: 101.4, sk: 'Mage', t: ['#3fae7a', .7], dit: ['Potions fraîches, élixirs qui piquent!', 'Tu vends? J’achète tout, même les chaussettes.', 'Un élixir de fortune et tu te rembourses en cinq minutes.'], or: 'Potions, élixirs, parchemins, sac plus grand. Elle achète aussi ton butin.' },
   { id: 'baldur', nom: 'Baldur', role: 'Forgeron', ic: 'forge', x: -15.8, z: 83.2, sk: 'Barbarian', t: ['#7a4a35', .55], arme: '1H_Axe', ech: 1.12, dit: ['Montre-moi cette lame. Ouais… on peut faire mieux.', 'Passé +5, ça passe ou ça casse. Prends un parchemin.', 'Ma barbe a encore pris feu.'], or: 'Améliorer ton équipement jusqu’à +10.', pi: 'Améliorer, changer un bonus, monter la rareté.' },
   { id: 'sven', nom: 'Sven', role: 'Armurier', ic: 'armurier', x: 29.6, z: 97.6, sk: 'Knight', t: ['#8a97a5', .5], hat: 'Knight_Helmet', arme: '1H_Sword', dit: ['Dix pièces neuves, à ta taille. Reviens plus tard, ça change.', 'Une bonne cuirasse, c’est une potion qu’on n’achète pas.'], or: 'De l’équipement neuf, à ton niveau.' },
-  { id: 'pepin', nom: 'Pépin', role: 'Hôtel de ville', ic: 'hdv', x: 0, z: 113.6, sk: 'Rogue', t: ['#2f6fb0', .7], ech: .92, dit: ['Achetez bas, vendez haut! C’est tout le secret.', 'Le village grandit grâce à toi, tu sais.', 'Les pierres d’âme montent ces temps-ci.'], or: 'Acheter et vendre aux autres aventuriers, et faire grandir le village.', pi: 'Échanger des pierres contre de l’or.' },
+  { id: 'pepin', nom: 'Pépin', role: 'Hôtel de ville', ic: 'hdv', x: 0, z: 113.6, sk: 'Rogue', t: ['#2f6fb0', .7], ech: .92, dit: ['Achetez bas, vendez haut! C’est tout le secret.', 'Le village grandit grâce à toi, tu sais.', 'Les pierres d’âme montent ces temps-ci.'], or: 'Acheter et vendre aux autres aventuriers, et faire grandir le village.', pi: 'Échanger des pierres contre des pièces.' },
   { id: 'fortuna', nom: 'Fortuna', role: 'Coffres mystère', ic: 'des', x: 15.6, z: 101.4, sk: 'Mage', hat: 'Mage_Hat', t: ['#b0408f', .75], dit: ['Un petit coffre? Juste un…', 'La chance, ça se provoque.', 'Le vingtième coffre est toujours le bon. Promis.'], or: 'Des coffres à ouvrir, avec du butin jusqu’au légendaire.' },
   { id: 'gus', nom: 'Gus', role: 'Tavernier', ic: 'tavernier', x: 17.4, z: 86.9, sk: 'Barbarian', t: ['#d99a3d', .5], arme: 'Mug', ech: 1.08, dit: ['Assieds-toi, le ragoût est chaud!', 'Un Berserker le ventre vide, c’est juste un type fâché.'], or: 'Des repas qui te renforcent pendant 20 minutes.' },
   { id: 'tomas', nom: 'Tomas', role: 'Écurie', ic: 'ecurie', x: -14.6, z: 52.8, sk: 'Rogue', t: ['#a5763f', .6], dit: ['Celui-là mord un peu. Mais il est gentil.', 'Elle ne tient pas sur la selle, elle EST la selle.'], or: 'Des montures pour aller plus vite.' },
@@ -7547,10 +7571,10 @@ tp(id) { const p = PIERRES_TP.find(p => p.id === id); this.ferme('carte'); if (G
   bulle(b, e) {
     let d = this.dBulle; const k = b?.dataset.bulle; if (!k) { if (d) { d.remove(); this.dBulle = null; } return; }
     if (!d || d.dataset.k !== k) { d?.remove(); d = this.dBulle = document.createElement('div'); d.className = 'bulle'; d.dataset.k = k; const t = k.split(':')[0], id = k.slice(t.length + 1); let h = '';
-      if (t === 'obj') { const it = this.trouve(id); if (!it) return; d.style.setProperty('--c', RARETES[it.rar].coul); h = this.detail(it) + (this.ouvertes.oriane ? `<div class="l" style="color:var(--or)"><span>Oriane t’en donne</span><b>${fmt(Objets.valeur(it))} or</b></div>` : ''); if (this.ouvertes.sac && it.id === this.sel) h = `<h3>${esc(Objets.nom(it))}</h3>`; }
+      if (t === 'obj') { const it = this.trouve(id); if (!it) return; d.style.setProperty('--c', RARETES[it.rar].coul); h = this.detail(it) + (this.ouvertes.oriane ? `<div class="l" style="color:var(--or)"><span>Oriane t’en donne</span><b>${pieces(Objets.valeur(it))}</b></div>` : ''); if (this.ouvertes.sac && it.id === this.sel) h = `<h3>${esc(Objets.nom(it))}</h3>`; }
       else if (t === 'comp') { const c = COMP[id]; d.style.setProperty('--c', c.coul); h = `<h3>${c.nom}</h3><div class="txt">${this.chiffresComp(c)}</div>${c.d}`; }
       else if (t === 'case') { const [b, i] = id.split(':'), v = this.barreDe(b)[i]; if (v) d.style.setProperty('--c', this.infoCase(v).coul); h = this.bulleCase(b, i); }
-      else if (t === 'or') h = '<h3 style="color:var(--or)">Or</h3>Potions, équipement, forge, montures, tenues, coffres, travaux du village…<div class="txt">Clique pour voir où le dépenser (V).</div>'; else if (t === 'pierres') h = '<h3 style="color:#8ef3ff">Pierres d’âme</h3>Améliorer l’équipement, pouvoirs permanents, Lumi, Roi Gelée…<div class="txt">Tu en gagnes sur les ennemis et en recyclant des objets. Clique pour voir où les dépenser (V).</div>'; else if (t === 'effet') { const E = EFFETS[id]; h = `<h3 style="color:${E.coul}">${E.nom}</h3>${E.d}`; } else if (t === 'monture') h = '<h3>Monture</h3>Grimpe ou descends. Impossible en combat.'; else h = `<h3>${esc(id)}</h3>`;
+      else if (t === 'or') h = `<h3 style="color:var(--or)">Ta bourse</h3>${pieces(G.save.or, true)}<div class="txt" style="margin:4px 0">${PIECE} cuivres = 1 argent<br>${PIECE} argents = 1 or</div>Potions, équipement, forge, montures, tenues, coffres, travaux du village…<div class="txt">Clique pour voir où le dépenser (V).</div>`; else if (t === 'pierres') h = '<h3 style="color:#8ef3ff">Pierres d’âme</h3>Améliorer l’équipement, pouvoirs permanents, Lumi, Roi Gelée…<div class="txt">Tu en gagnes sur les ennemis et en recyclant des objets. Clique pour voir où les dépenser (V).</div>'; else if (t === 'effet') { const E = EFFETS[id]; h = `<h3 style="color:${E.coul}">${E.nom}</h3>${E.d}`; } else if (t === 'monture') h = '<h3>Monture</h3>Grimpe ou descends. Impossible en combat.'; else h = `<h3>${esc(id)}</h3>`;
       d.innerHTML = h; document.body.append(d); }
     const r = d.getBoundingClientRect(); d.style.left = clamp(e.clientX + 16, 6, innerWidth - r.width - 8) + 'px'; d.style.top = clamp(e.clientY - r.height - 12, 6, innerHeight - r.height - 8) + 'px';
   },
@@ -7558,7 +7582,7 @@ tp(id) { const p = PIERRES_TP.find(p => p.id === id); this.ferme('carte'); if (G
   f_sac() {
     const S = G.save, s = G.player.s, it = this.sel && this.trouve(this.sel), O = ['casque', 'plastron', 'gants', 'bottes'], P2 = ['arme', 'cape', 'anneau', 'amulette'], tri = S.inv.slice().sort((a, b) => b.rar - a.rar || Objets.score(b) - Objets.score(a)), dansSac = it && S.inv.includes(it);
     return `<div class="sac"><div><div class="mannequin"><div class="col">${O.map(k => this.tuile(S.equip[k], k)).join('')}</div><canvas id="mann" width="300" height="464"></canvas><div class="col">${P2.map(k => this.tuile(S.equip[k], k)).join('')}</div></div>
-      <div class="stats"><span class="gros">Puissance</span><b class="gros">${fmt(G.player.puissance)}</b><span>Attaque</span><b>${fmt(s.atk)}</b><span>Points de vie</span><b>${fmt(s.hp)}</b><span>Défense</span><b>${fmt(s.def)}</b><span>Coup critique</span><b>${pct(s.crit)}</b><span>Dégâts critiques</span><b>+${pct(s.critd)}</b><span>Dégâts de zone</span><b>+${pct(s.zone)}</b><span>Vol de vie</span><b>${pct(s.vol)}</b><span>Vitesse d’attaque</span><b>+${pct(s.vit)}</b><span>Vitesse de déplacement</span><b>+${pct(s.mouv)}</b><span>Or trouvé</span><b>+${pct(s.or)}</b></div></div>
+      <div class="stats"><span class="gros">Puissance</span><b class="gros">${fmt(G.player.puissance)}</b><span>Attaque</span><b>${fmt(s.atk)}</b><span>Points de vie</span><b>${fmt(s.hp)}</b><span>Défense</span><b>${fmt(s.def)}</b><span>Coup critique</span><b>${pct(s.crit)}</b><span>Dégâts critiques</span><b>+${pct(s.critd)}</b><span>Dégâts de zone</span><b>+${pct(s.zone)}</b><span>Vol de vie</span><b>${pct(s.vol)}</b><span>Vitesse d’attaque</span><b>+${pct(s.vit)}</b><span>Vitesse de déplacement</span><b>+${pct(s.mouv)}</b><span>Pièces trouvées</span><b>+${pct(s.or)}</b></div></div>
       <div><div style="display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap;align-items:center"><button class="bt petit fort" data-a="meilleur">Équiper le meilleur</button><button class="bt petit" data-a="recycleTout:0">Recycler les communs</button><button class="bt petit" data-a="recycleTout:1">+ les inhabituels</button><span class="txt" style="margin-left:auto">${S.inv.length}/${Objets.PLACES}</span></div>
       ${this.sacoche()}<div class="grille">${tri.map(i => this.tuile(i)).join('')}${'<div class="obj"></div>'.repeat(Math.max(0, 40 - tri.length))}</div>
       <div class="fiche" ${it ? `style="--c:${RARETES[it.rar].coul}"` : ''}>${it ? this.detail(it) + `<div class="actions">${dansSac ? `<button class="bt petit fort" data-a="equipe:${it.id}">Équiper</button><button class="bt petit" data-a="recycle:${it.id}" ${it.verrou ? 'disabled' : ''}>Recycler</button>` : ''}<button class="bt petit" data-a="verrou:${it.id}">${it.verrou ? 'Déverrouiller' : 'Verrouiller'}</button></div>` : '<p class="txt">Clique un objet pour le voir. Double-clic pour l’équiper.<br>Recycler donne des pierres d’âme, utiles pour améliorer ton équipement.</p>'}</div></div></div>`;
@@ -7572,7 +7596,7 @@ tp(id) { const p = PIERRES_TP.find(p => p.id === id); this.ferme('carte'); if (G
   f_talents() { const S = G.save; return `<p class="txt" style="margin-bottom:12px">${S.pts ? `<b class="plusv">${S.pts} point${S.pts > 1 ? 's' : ''} à placer</b>` : 'Tu gagnes 1 point par niveau.'} Les talents te renforcent en tout temps. Pour tes attaques, va dans Compétences (K).</p><div class="liste" style="width:min(500px,86vw)">${TALENTS.map(t => { const n = S.talents[t.id] || 0; return `<div class="rang">${icon(t.ic)}<div><b>${t.nom}</b><small>${t.d} par point</small><div class="prog"><i style="width:${n * 10}%"></i></div></div><button class="bt ${S.pts && n < TALENT_MAX ? 'fort' : ''}" data-a="talent:${t.id}" ${S.pts && n < TALENT_MAX ? '' : 'disabled'}>${n}/${TALENT_MAX}${S.pts && n < TALENT_MAX ? ' +' : ''}</button></div>`; }).join('')}</div>`; },
   f_conquetes() {
     const S = G.save, cats = [...new Set(CONQUETES.map(c => c.cat))], o = this.o_conquetes || cats[0], tot = Object.values(S.conq).reduce((a, b) => a + b, 0);
-    return `<div class="onglets">${cats.map(c => `<button class="bt petit ${c === o ? 'on' : ''}" data-a="onglet:conquetes=${c}">${c}</button>`).join('')}<span class="txt" style="margin-left:auto;align-self:center">${tot}/${CONQUETES.length * 4} paliers</span></div><div class="liste" style="width:min(580px,88vw)">${CONQUETES.filter(c => c.cat === o).map(c => { const p = S.conq[c.id] || 0, v = S.cpt[c.cle] || 0, fin = p >= c.paliers.length, but = c.paliers[Math.min(p, c.paliers.length - 1)]; return `<div class="rang">${icon(fin ? 'etoile' : 'conquetes')}<div><b>${c.nom}</b> <span style="color:#ffe0a8">${'★'.repeat(p)}${'☆'.repeat(c.paliers.length - p)}</span><small>${c.d} : ${fmt(v)}${fin ? '' : ' / ' + fmt(but)}</small><small style="color:#9df0c4">${bonusTexte(c.b)} par palier</small><div class="prog"><i style="width:${Math.min(100, v / but * 100)}%"></i></div></div>${fin ? `<button class="bt petit ${S.titre === c.titre ? 'fort' : ''}" data-a="titreJ:${c.titre}">${S.titre === c.titre ? 'Titre porté' : 'Porter « ' + c.titre + ' »'}</button>` : ''}</div>`; }).join('')}</div>`;
+    return `<div class="onglets">${cats.map(c => `<button class="bt petit ${c === o ? 'on' : ''}" data-a="onglet:conquetes=${c}">${c}</button>`).join('')}<span class="txt" style="margin-left:auto;align-self:center">${tot}/${CONQUETES.length * 4} paliers</span></div><div class="liste" style="width:min(580px,88vw)">${CONQUETES.filter(c => c.cat === o).map(c => { const p = S.conq[c.id] || 0, v = S.cpt[c.cle] || 0, fin = p >= c.paliers.length, but = c.paliers[Math.min(p, c.paliers.length - 1)]; return `<div class="rang">${icon(fin ? 'etoile' : 'conquetes')}<div><b>${c.nom}</b> <span style="color:#ffe0a8">${'★'.repeat(p)}${'☆'.repeat(c.paliers.length - p)}</span><small>${c.d} : ${(c.cle === 'c_or' || c.cle === 'c_depense' ? pieces : fmt)(v)}${fin ? '' : ' / ' + (c.cle === 'c_or' || c.cle === 'c_depense' ? pieces : fmt)(but)}</small><small style="color:#9df0c4">${bonusTexte(c.b)} par palier</small><div class="prog"><i style="width:${Math.min(100, v / but * 100)}%"></i></div></div>${fin ? `<button class="bt petit ${S.titre === c.titre ? 'fort' : ''}" data-a="titreJ:${c.titre}">${S.titre === c.titre ? 'Titre porté' : 'Porter « ' + c.titre + ' »'}</button>` : ''}</div>`; }).join('')}</div>`;
   },
   f_carte() {
     const S = G.save, X = (v) => (v - X0) / LX * 100, Y = (v) => (v - Z0) / LZ * 100, L = PIERRES_TP.slice().sort((a, b) => a.niv - b.niv), ok = (p) => S.tp.includes(p.id), ici = Monde.zone(G.player.x, G.player.z)?.id;
@@ -7585,7 +7609,7 @@ tp(id) { const p = PIERRES_TP.find(p => p.id === id); this.ferme('carte'); if (G
   f_options() {
     const o = G.opts, s = (n, L) => `<select data-o="${n}" id="o-${n}">${L.map(([v, t]) => `<option value="${v}" ${o[n] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`, r = (n) => `<input type="range" min="0" max="1" step=".05" value="${o[n]}" data-o="${n}" id="o-${n}">`, k = (n) => `<input type="checkbox" data-o="${n}" id="o-${n}" ${o[n] ? 'checked' : ''}>`;
     return `<div class="opt" style="width:min(540px,86vw)"><label for="o-son">Effets sonores</label>${r('son')}<label for="o-musique">Musique</label>${r('musique')}<label for="o-qualite">Qualité des graphismes</label>${s('qualite', [['haute', 'Haute'], ['moyenne', 'Moyenne'], ['basse', 'Basse (PC lent)']])}<label for="o-auto">Ajuster tout seul pour rester fluide</label>${k('auto')}<label for="o-fps">Afficher les images par seconde</label>${k('fps')}<label for="o-potionAuto">Boire une potion tout seul</label>${k('potionAuto')}<label for="o-secousse">Secousses de l’écran</label>${k('secousse')}<label for="o-recycler">Recycler en ramassant</label>${s('recycler', [['non', 'Rien'], ['communs', 'Les communs'], ['inhabituels', 'Communs et inhabituels']])}</div>
-      ${this.conseilCarte()}<h3 style="margin:18px 0 8px;font-size:21px">Touches</h3><div class="touches"><b>W A S D</b><span>Marcher (ou clique le sol)</span><b>Shift</b><span>Sprinter (garde-le enfoncé)</span><b>Clic</b><span>Cibler un ennemi et l’attaquer</span><b>Tab</b><span>Cible suivante</span><b>1 à 9, puis 0</b><span>Les cases de ta barre du bas</span><b>Clic droit</b><span>Utiliser une potion ou un boost (barres et sac)</span><b>Alt + 1 à 0</b><span>Les cases de la barre du haut</span><b>B</b><span>Ton sac et ton équipement</span><b>K</b><span>Compétences : choisir, améliorer, ranger</span><b>T</b><span>Talents</span><b>Espace</b><span>Sauter</span><b>F</b><span>Parler, entrer</span><b>H</b><span>Monture</span><b>V</b><span>Où dépenser ton or</span><b>P</b><span>Lumi</span><b>Glisser la souris</b><span>Tourner la caméra (molette : zoom)</span></div>
+      ${this.conseilCarte()}<h3 style="margin:18px 0 8px;font-size:21px">Touches</h3><div class="touches"><b>W A S D</b><span>Marcher (ou clique le sol)</span><b>Shift</b><span>Sprinter (garde-le enfoncé)</span><b>Clic</b><span>Cibler un ennemi et l’attaquer</span><b>Tab</b><span>Cible suivante</span><b>1 à 9, puis 0</b><span>Les cases de ta barre du bas</span><b>Clic droit</b><span>Utiliser une potion ou un boost (barres et sac)</span><b>Alt + 1 à 0</b><span>Les cases de la barre du haut</span><b>B</b><span>Ton sac et ton équipement</span><b>K</b><span>Compétences : choisir, améliorer, ranger</span><b>T</b><span>Talents</span><b>Espace</b><span>Sauter</span><b>F</b><span>Parler, entrer</span><b>H</b><span>Monture</span><b>V</b><span>Où dépenser tes pièces</span><b>P</b><span>Lumi</span><b>Glisser la souris</b><span>Tourner la caméra (molette : zoom)</span></div>
       <h3 style="margin:18px 0 8px;font-size:21px">Sauvegarde</h3><div class="opt"><input type="text" id="codeS" readonly placeholder="Ton code apparaîtra ici" aria-label="Code de sauvegarde"><button class="bt" data-a="copieCode">Copier mon code</button></div><p class="txt" style="margin-top:8px">La partie se sauvegarde toute seule. Le code sert à la garder ou à changer d’ordinateur.</p><button class="bt" style="margin-top:12px" data-a="quitter">Retour à l’écran titre</button><p class="txt" style="margin-top:14px;font-size:14px">Modèles 3D : KayKit, par Kay Lousberg (CC0). Icônes : game-icons.net (CC BY 3.0).</p>`;
   },
 
@@ -7600,7 +7624,7 @@ tp(id) { const p = PIERRES_TP.find(p => p.id === id); this.ferme('carte'); if (G
   chat(canal, nom, t) { const l = $('#lignes'); if (!l) return; const d = document.createElement('div'); d.className = canal; d.innerHTML = (nom ? `<b>${esc(nom)}</b> : ` : '') + esc(t); l.append(d); while (l.children.length > 14) l.firstChild.remove(); },
   ecrire() { $('#saisie')?.focus(); },
   bash(n) { const b = $('#bash'); if (!b) return; if (n < 2) { if (!n) this._fb = setTimeout(() => b.classList.remove('on'), 300); return; } clearTimeout(this._fb); b.classList.add('on'); b.classList.remove('saute'); void b.offsetWidth; b.classList.add('saute'); b.children[0].textContent = '×' + n; b.children[1].textContent = n < 5 ? 'Bash' : n < 10 ? 'Gros bash!' : n < 18 ? 'Méga bash!' : 'CARNAGE!'; },
-  finBash(n, xp, or, rec) { const b = $('#bash'); b.children[1].textContent = `+${fmt(xp)} XP  +${fmt(or)} or` + (rec ? '  record!' : ''); clearTimeout(this._fb); this._fb = setTimeout(() => b.classList.remove('on'), 1700); },
+  finBash(n, xp, or, rec) { const b = $('#bash'); b.children[1].innerHTML = `+${fmt(xp)} XP ${pieces(or)}` + (rec ? '  record!' : ''); clearTimeout(this._fb); this._fb = setTimeout(() => b.classList.remove('on'), 1700); },
   mort() { setTimeout(() => { const d = document.createElement('div'); d.className = 'mort'; d.innerHTML = `<div><h2>Tu es tombé</h2><p>${G.dungeon ? 'Tu reviens à l’entrée du donjon. Les ennemis vaincus le restent.' : 'Tu te réveilles au village. Tu ne perds rien.'}</p><button class="bt fort" data-a="revivre">Se relever</button></div>`; document.body.append(d); }, 1300); },
   lieu(nom, sous) { $('.lieu')?.remove(); const d = document.createElement('div'); d.className = 'lieu'; d.innerHTML = esc(nom) + (sous ? `<small>${esc(sous)}</small>` : ''); $('#hud').append(d); setTimeout(() => d.remove(), 3400); },
 
@@ -7623,9 +7647,9 @@ tp(id) { const p = PIERRES_TP.find(p => p.id === id); this.ferme('carte'); if (G
       const z = G.dungeon ? { id: 'd', nom: G.dungeon.def.nom } : Monde.zone(P.x, P.z) || { id: '', nom: 'Terres sauvages' }; T('hZone', z.nom); T('hHeure', String(Math.floor(Monde.heure)).padStart(2, '0') + ' h ' + String(Math.floor(Monde.heure % 1 * 60)).padStart(2, '0') + ' · ' + { clair: Monde.estNuit() ? 'nuit claire' : 'beau temps', nuageux: 'nuageux', pluie: 'pluie', orage: 'orage', brume: 'brume' }[Monde.meteo]); if (z.id !== this._z) { this._z = z.id; if (z.id && z.id !== 'd') this.lieu(z.nom, z.niv ? 'Niveaux ' + z.niv[0] + ' à ' + z.niv[1] : z.sur ? 'Zone sûre' : ''); }
       if (this.sale.size) { const q = this.sale; this.sale = new Set();
         if (q.has('xp') || q.has('tout')) { T('hNiv', String(S.niv)); T('hNom', S.nom); const f = S.niv >= NIVEAU_MAX ? 1 : S.xp / xpPour(S.niv); J('jXp', f); T('tXp', S.niv >= NIVEAU_MAX ? 'Niveau maximum' : fmt(S.xp) + ' / ' + fmt(xpPour(S.niv)) + ' XP'); $('[data-m="talents"]').classList.toggle('alerte', S.pts > 0); $('[data-m="competences"]').classList.toggle('alerte', S.ptsComp > 0 || S.compNeuves?.length > 0); }
-        if (q.has('or') || q.has('tout')) $('#bourse').innerHTML = `<button class="o" data-a="bascule:village" data-bulle="or" aria-label="${fmt(S.or)} or">${icon('or')}${fmt(S.or)}</button><button class="p" data-a="bascule:village" data-bulle="pierres" aria-label="${fmt(S.pierres)} pierres d’âme">${icon('pierre')}${fmt(S.pierres)}</button>`;
+        if (q.has('or') || q.has('tout')) $('#bourse').innerHTML = `<button class="o" data-a="bascule:village" data-bulle="or" aria-label="${sous(S.or)}">${pieces(S.or, true)}</button><button class="p" data-a="bascule:village" data-bulle="pierres" aria-label="${fmt(S.pierres)} pierres d’âme">${icon('pierre')}${fmt(S.pierres)}</button>`;
         if (q.has('suivi') || q.has('or') || q.has('tout') || q.has('xp')) this.suivi(); if (q.has('tout') || q.has('sac')) { $('[data-m="sac"]').classList.toggle('alerte', S.inv.some(i => i.neuf && Objets.score(i) > Objets.score(S.equip[i.slot]) && i.niv <= S.niv + 3)); if (q.has('tout')) Portrait.dessine($('#tete'), P.pieces(), 'visage'); }
-        for (const f in this.ouvertes) if (q.has('tout') || q.has(f) || (q.has('or') && this.suitOr.has(f)) || (q.has('hdv') && f === 'pepin')) if (f !== 'options' && f !== 'carte' && !(f === 'pepin' && document.activeElement?.id === 'hprix')) this.fen(f); }
+        for (const f in this.ouvertes) if (q.has('tout') || q.has(f) || (q.has('or') && this.suitOr.has(f)) || (q.has('hdv') && f === 'pepin')) if (f !== 'options' && f !== 'carte' && !(f === 'pepin' && document.activeElement?.dataset?.etat === 'hprix')) this.fen(f); }
     }
     if (this.pnj && this.ouvertes[this.pnj.d?.id || 'roi'] && dist2(this.pnj, P) > 9) { this.ferme(this.pnj.d?.id || 'roi'); this.pnj = null; }
     if ((this._ts = (this._ts || 0) - dt) <= 0) { this._ts = .5; for (const e of $$('#fenetres [data-min]')) e.textContent = mmss(e.dataset.min - (G.time - this._tf)); for (const e of $$('#fenetres [data-fin]')) e.textContent = mmss((e.dataset.fin - Date.now()) / 1000); }
@@ -7642,7 +7666,7 @@ tp(id) { const p = PIERRES_TP.find(p => p.id === id); this.ferme('carte'); if (G
     if (S.potions < 4 && S.or >= Commerce.prixPotion() * 5) I.push(['Chez Oriane', 'Il te reste ' + S.potions + ' potion' + (S.potions > 1 ? 's' : '') + '. Pense à en racheter.']);
     if (S.pierres >= et) I.push(['À l’autel', 'Tu as assez de pierres d’âme pour allumer une étoile.']);
     if (!S.montures.length && S.or >= Commerce.prix(MONTURES.sanglier.prix)) I.push(['À l’écurie', 'Tu peux t’acheter ta première monture.']);
-    if (!I.length) I.push(['Marchands', 'Appuie sur V pour voir où dépenser ton or et tes pierres d’âme.']);
+    if (!I.length) I.push(['Marchands', 'Appuie sur V pour voir où dépenser tes pièces et tes pierres d’âme.']);
     const h = I.slice(0, 2).map(([t, d]) => `<div><b>${t}</b>${d}</div>`).join(''); if (h !== this._hs) e.innerHTML = this._hs = h;
   },
   minimap() {
@@ -7681,12 +7705,12 @@ const Portrait = {
 </script>
 <script>
 // ---------- Fenêtres des marchands, de l'autel, de Lumi et du répertoire du village ----------
-const coutHtml = (or, pi) => `<span class="cout">${or ? `<i class="o${G.save.or < or ? ' cher' : ''}">${icon('or')}${fmt(or)}</i>` : ''}${pi ? `<i class="p${G.save.pierres < pi ? ' cher' : ''}">${icon('pierre')}${fmt(pi)}</i>` : ''}</span>`;
+const coutHtml = (or, pi) => `<span class="cout">${or ? `<i class="o${G.save.or < or ? ' cher' : ''}">${pieces(or)}</i>` : ''}${pi ? `<i class="p${G.save.pierres < pi ? ' cher' : ''}">${icon('pierre')}${fmt(pi)}</i>` : ''}</span>`;
 ICONS.astre = ICONS.etoile = '<path d="M256 24l70 148 162 21-119 112 30 161-143-79-143 79 30-161L24 193l162-21z"/>';
 const S0 = (t) => !G.save.tp.includes(t.zone); // zone pas encore ouverte
 const pip = (n, max) => `<span class="pips">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(max - n)}</span>`;
 
-Object.assign(UI.FENETRES, { lumi: ['Lumi, ton esprit', 'compagnon', 'P'], village: ['À quoi servent l’or et les pierres?', 'village', 'V'] });
+Object.assign(UI.FENETRES, { lumi: ['Lumi, ton esprit', 'compagnon', 'P'], village: ['À quoi servent tes pièces et tes pierres?', 'village', 'V'] });
 { const o = UI.FENETRES.options; delete UI.FENETRES.options; UI.FENETRES.options = o; } // « Options » reste en dernier
 
 UI.TITRES = { oriane: 'Oriane, marchande', baldur: 'Baldur, forgeron', sven: 'Sven, armurier', pepin: 'Hôtel de ville', fortuna: 'Fortuna, coffres mystère', gus: 'Taverne de Gus', tomas: 'Écurie de Tomas', mireille: 'Mireille, tailleuse', selene: 'Autel des âmes', roi: 'Trône du Roi Gelée' };
@@ -7697,7 +7721,7 @@ Object.assign(UI, {
 
   // cadre commun : le marchand à gauche, ses produits à droite
   boutique(id, contenu, onglets) {
-    const o = this['o_' + id] || onglets?.[0][0]; return `<div class="boutique"><aside><canvas id="pnjP" width="300" height="330" data-p="${id}"></canvas><p class="dit">« ${esc(this.replique || '')} »</p><div class="purse">${coutHtml(G.save.or || .1, G.save.pierres || .1)}</div></aside><div class="etal">${onglets ? `<div class="onglets">${onglets.map(([k, t]) => `<button class="bt petit ${k === o ? 'on' : ''}" data-a="onglet:${id}=${k}">${t}</button>`).join('')}</div>` : ''}${contenu}</div></div>`;
+    const o = this['o_' + id] || onglets?.[0][0]; return `<div class="boutique"><aside><canvas id="pnjP" width="300" height="330" data-p="${id}"></canvas><p class="dit">« ${esc(this.replique || '')} »</p><div class="purse"><span class="cout"><i>${pieces(G.save.or, true)}</i></span>${coutHtml(0, G.save.pierres || .1)}</div></aside><div class="etal">${onglets ? `<div class="onglets">${onglets.map(([k, t]) => `<button class="bt petit ${k === o ? 'on' : ''}" data-a="onglet:${id}=${k}">${t}</button>`).join('')}</div>` : ''}${contenu}</div></div>`;
   },
   peintPnj(c) {
     const cv = $('#pnjP', c); if (!cv) return; const id = cv.dataset.p, d = PNJS.find(p => p.id === id); if (!this.portraits[id]) { const t = document.createElement('canvas'); t.width = 300; t.height = 330; Portrait.dessine(t, piecesDe(d.sk, d), 'buste'); this.portraits[id] = t; } cv.getContext('2d').drawImage(this.portraits[id], 0, 0);
@@ -7708,7 +7732,7 @@ Object.assign(UI, {
   // ----- Oriane -----
   f_oriane() {
     const S = G.save, C = Commerce, o = this.o_oriane || 'acheter', b = this.bAchat, L = [['acheter', 'Acheter'], ['vendre', 'Vendre mon butin']];
-    if (o === 'vendre') { const T = S.inv.slice().sort((a, b) => a.rar - b.rar || Objets.valeur(a) - Objets.valeur(b)), v = (r) => { const x = S.inv.filter(i => i.rar <= r && !i.verrou && !i.plus && !i.pouv); return [x.length, x.reduce((a, i) => a + Objets.valeur(i), 0)]; }, a = v(0), c = v(1); return this.boutique('oriane', `<div class="achats" style="margin-bottom:10px"><button class="bt petit" data-a="vendTout:0" ${a[0] ? '' : 'disabled'}>Vendre les communs (${a[0]}) : +${fmt(a[1])} or</button><button class="bt petit" data-a="vendTout:1" ${c[0] ? '' : 'disabled'}>Avec les inhabituels (${c[0]}) : +${fmt(c[1])} or</button></div><div class="grille">${T.map(i => this.tuile(i, null, 'vendre')).join('') || '<p class="txt" style="grid-column:1/-1">Ton sac est vide. Va taper des gelées!</p>'}</div><p class="txt" style="margin-top:9px">Clique un objet pour le vendre. Les bons objets rapportent plus à l’hôtel de ville.</p>${C.rachat.length ? `<h3 class="sous">Racheter</h3><div class="achats">${C.rachat.map((r, i) => `<button class="obj" style="--c:${RARETES[r.it.rar].coul}" data-a="rachete:${i}" data-bulle="x:Racheter ${esc(Objets.nom(r.it))} pour ${fmt(r.v)} or" aria-label="Racheter ${esc(Objets.nom(r.it))}">${icon(SLOTS[r.it.slot].ic)}</button>`).join('')}</div>` : ''}`, L); }
+    if (o === 'vendre') { const T = S.inv.slice().sort((a, b) => a.rar - b.rar || Objets.valeur(a) - Objets.valeur(b)), v = (r) => { const x = S.inv.filter(i => i.rar <= r && !i.verrou && !i.plus && !i.pouv); return [x.length, x.reduce((a, i) => a + Objets.valeur(i), 0)]; }, a = v(0), c = v(1); return this.boutique('oriane', `<div class="achats" style="margin-bottom:10px"><button class="bt petit" data-a="vendTout:0" ${a[0] ? '' : 'disabled'}>Vendre les communs (${a[0]}) : +${pieces(a[1])}</button><button class="bt petit" data-a="vendTout:1" ${c[0] ? '' : 'disabled'}>Avec les inhabituels (${c[0]}) : +${pieces(c[1])}</button></div><div class="grille">${T.map(i => this.tuile(i, null, 'vendre')).join('') || '<p class="txt" style="grid-column:1/-1">Ton sac est vide. Va taper des gelées!</p>'}</div><p class="txt" style="margin-top:9px">Clique un objet pour le vendre. Les bons objets rapportent plus à l’hôtel de ville.</p>${C.rachat.length ? `<h3 class="sous">Racheter</h3><div class="achats">${C.rachat.map((r, i) => `<button class="obj" style="--c:${RARETES[r.it.rar].coul}" data-a="rachete:${i}" data-bulle="x:Racheter ${esc(Objets.nom(r.it))} pour ${sous(r.v)}" aria-label="Racheter ${esc(Objets.nom(r.it))}">${icon(SLOTS[r.it.slot].ic)}</button>`).join('')}</div>` : ''}`, L); }
     return this.boutique('oriane', `<div class="produits">
       ${this.produit('potion', '#ff8a8a', 'Potion de vie', `Rend 40 % de tes PV. Tu en as ${S.potions}.`, b('acheteC:potion:1', C.prixPotion(), 0, '1') + b('acheteC:potion:10', C.prixPotion() * 10, 0, '10'))}
       ${this.produit('rage', '#ffab5c', 'Potion de rage', `+60 de rage tout de suite. Tu en as ${S.conso.rage || 0}.`, b('acheteC:rage:1', C.prixRage(), 0, '1') + b('acheteC:rage:5', C.prixRage() * 5, 0, '5'))}
@@ -7742,18 +7766,18 @@ Object.assign(UI, {
   // ----- Pépin : hôtel de ville -----
   f_pepin() {
     const S = G.save, M = Marche, C = Commerce, o = this.o_pepin || 'acheter', L = [['acheter', 'Acheter'], ['vendre', 'Vendre'], ['annonces', `Mes annonces (${S.miennes.length})`], ['travaux', 'Grands travaux'], ['change', 'Change']]; let h = '';
-    if (o === 'acheter') { const f = this.filtreH || 'tout', T = M.annonces.filter(a => f === 'tout' || (f === 'mat' ? a.mat : a.it?.slot === f)).sort((a, b) => this.triH === 'prix' ? a.prix - b.prix : a.prix / a.cote - b.prix / b.cote); h = `<div class="achats" style="margin-bottom:9px"><select data-etat="filtreH" aria-label="Type d’objet" id="fH">${[['tout', 'Tout'], ['mat', 'Pierres et potions'], ...Object.entries(SLOTS).map(([k, v]) => [k, v.nom])].map(([v, t]) => `<option value="${v}" ${v === f ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-etat="triH" aria-label="Trier" id="tH"><option value="cote">Meilleures affaires d’abord</option><option value="prix" ${this.triH === 'prix' ? 'selected' : ''}>Moins chers d’abord</option></select></div><div class="liste haute">${T.map(a => { const r = Math.round((a.prix / a.cote - 1) * 100), t = `<small>Vendu par ${esc(a.v)} · cote ${fmt(a.cote)} <span class="${r < 0 ? 'plusv' : 'moinsv'}">${r > 0 ? '+' : '−'}${Math.abs(r)} %</span></small>`, b = this.bAchat('hachete:' + a.id, a.prix, 0); return a.it ? this.rangObjet(a.it, t, b) : `<div class="rang"><span class="obj" style="--c:#8ef3ff">${icon(M.MAT[a.mat].ic)}<b>${a.n}</b></span><div><b>${a.n} ${M.MAT[a.mat].nom}</b>${t}</div><div class="achats">${b}</div></div>`; }).join('') || '<p class="txt">Rien pour l’instant. Les annonces changent sans arrêt.</p>'}</div>`; }
-    else if (o === 'vendre') { const it = this.hsel && S.inv.find(i => i.id === this.hsel); let P = '<p class="txt">Choisis un objet de ton sac. Tu fixes le prix, et un aventurier l’achète tôt ou tard. La taxe est de 5 %.</p>'; if (it) { const c = M.cote(it); if (this.hprix === undefined) this.hprix = c; const r = this.hprix / c, v = r < .85 ? ['Part très vite', 'plusv'] : r < 1.08 ? ['Part assez vite', 'plusv'] : r < 1.35 ? ['Il faudra attendre un peu', ''] : r < 1.8 ? ['Ça risque d’être long', 'moinsv'] : ['Presque personne ne paiera ça', 'moinsv']; P = `<h3 style="color:${RARETES[it.rar].coul}">${esc(Objets.nom(it))}</h3><div class="l"><span>Cote du marché</span><b>${fmt(c)} or</b></div><div class="l"><span>Chez Oriane</span><b>${fmt(Objets.valeur(it))} or</b></div><label class="case">Ton prix <input type="number" min="1" id="hprix" data-etat="hprix" value="${this.hprix}"></label><div class="achats">${[[.8, '−20 %'], [1, 'Cote'], [1.2, '+20 %']].map(([k, t]) => `<button class="bt petit" data-a="hprix:${Math.round(c * k)}">${t}</button>`).join('')}</div><p class="${v[1]}">${v[0]}</p><button class="bt fort" data-a="hvend">Mettre en vente</button>`; } h = `<div class="forge"><div class="grille g5 haut">${S.inv.slice().sort((a, b) => b.rar - a.rar).map(i => this.tuile(i, null, 'hsel', this.hsel)).join('') || '<p class="txt" style="grid-column:1/-1">Ton sac est vide.</p>'}</div><div class="fiche">${P}</div></div>`; }
-    else if (o === 'annonces') h = `<div class="liste haute">${S.miennes.map((a, i) => { const r = Math.round((a.prix / M.cote(a.it) - 1) * 100); return this.rangObjet(a.it, `<small>En vente à ${fmt(a.prix)} or, ${r === 0 ? 'pile à la cote' : (r > 0 ? '+' : '−') + Math.abs(r) + ' % de la cote'}</small>`, `<button class="bt petit" data-a="hretire:${i}">Reprendre</button>`); }).join('') || '<p class="txt">Aucune annonce. Mets un objet en vente dans l’onglet « Vendre ».</p>'}</div>`;
+    if (o === 'acheter') { const f = this.filtreH || 'tout', T = M.annonces.filter(a => f === 'tout' || (f === 'mat' ? a.mat : a.it?.slot === f)).sort((a, b) => this.triH === 'prix' ? a.prix - b.prix : a.prix / a.cote - b.prix / b.cote); h = `<div class="achats" style="margin-bottom:9px"><select data-etat="filtreH" aria-label="Type d’objet" id="fH">${[['tout', 'Tout'], ['mat', 'Pierres et potions'], ...Object.entries(SLOTS).map(([k, v]) => [k, v.nom])].map(([v, t]) => `<option value="${v}" ${v === f ? 'selected' : ''}>${t}</option>`).join('')}</select><select data-etat="triH" aria-label="Trier" id="tH"><option value="cote">Meilleures affaires d’abord</option><option value="prix" ${this.triH === 'prix' ? 'selected' : ''}>Moins chers d’abord</option></select></div><div class="liste haute">${T.map(a => { const r = Math.round((a.prix / a.cote - 1) * 100), t = `<small>Vendu par ${esc(a.v)} · cote ${pieces(a.cote)} <span class="${r < 0 ? 'plusv' : 'moinsv'}">${r > 0 ? '+' : '−'}${Math.abs(r)} %</span></small>`, b = this.bAchat('hachete:' + a.id, a.prix, 0); return a.it ? this.rangObjet(a.it, t, b) : `<div class="rang"><span class="obj" style="--c:#8ef3ff">${icon(M.MAT[a.mat].ic)}<b>${a.n}</b></span><div><b>${a.n} ${M.MAT[a.mat].nom}</b>${t}</div><div class="achats">${b}</div></div>`; }).join('') || '<p class="txt">Rien pour l’instant. Les annonces changent sans arrêt.</p>'}</div>`; }
+    else if (o === 'vendre') { const it = this.hsel && S.inv.find(i => i.id === this.hsel); let P = '<p class="txt">Choisis un objet de ton sac. Tu fixes le prix, et un aventurier l’achète tôt ou tard. La taxe est de 5 %.</p>'; if (it) { const c = M.cote(it); if (this.hprix === undefined) this.hprix = c; const r = this.hprix / c, v = r < .85 ? ['Part très vite', 'plusv'] : r < 1.08 ? ['Part assez vite', 'plusv'] : r < 1.35 ? ['Il faudra attendre un peu', ''] : r < 1.8 ? ['Ça risque d’être long', 'moinsv'] : ['Presque personne ne paiera ça', 'moinsv']; P = `<h3 style="color:${RARETES[it.rar].coul}">${esc(Objets.nom(it))}</h3><div class="l"><span>Cote du marché</span><b>${pieces(c)}</b></div><div class="l"><span>Chez Oriane</span><b>${pieces(Objets.valeur(it))}</b></div><div class="case">Ton prix ${decoupe(this.hprix).map(([k, v]) => `<label class="pi ${k}"><input type="number" min="0" max="${k === 'or' ? 99999 : PIECE - 1}" id="hpr${k}" data-etat="hprix" data-u="${k}" value="${v}" aria-label="${k}"></label>`).join('')}</div><div class="achats">${[[.8, '−20 %'], [1, 'Cote'], [1.2, '+20 %']].map(([k, t]) => `<button class="bt petit" data-a="hprix:${rond(c * k)}">${t}</button>`).join('')}</div><p class="${v[1]}">${v[0]}</p><button class="bt fort" data-a="hvend">Mettre en vente</button>`; } h = `<div class="forge"><div class="grille g5 haut">${S.inv.slice().sort((a, b) => b.rar - a.rar).map(i => this.tuile(i, null, 'hsel', this.hsel)).join('') || '<p class="txt" style="grid-column:1/-1">Ton sac est vide.</p>'}</div><div class="fiche">${P}</div></div>`; }
+    else if (o === 'annonces') h = `<div class="liste haute">${S.miennes.map((a, i) => { const r = Math.round((a.prix / M.cote(a.it) - 1) * 100); return this.rangObjet(a.it, `<small>En vente à ${pieces(a.prix)}, ${r === 0 ? 'pile à la cote' : (r > 0 ? '+' : '−') + Math.abs(r) + ' % de la cote'}</small>`, `<button class="bt petit" data-a="hretire:${i}">Reprendre</button>`); }).join('') || '<p class="txt">Aucune annonce. Mets un objet en vente dans l’onglet « Vendre ».</p>'}</div>`;
     else if (o === 'travaux') h = `<p class="txt" style="margin-bottom:10px">Finance le village : chaque niveau te donne un bonus pour toujours, et ajoute quelque chose de visible dehors.</p><div class="liste haute">${TRAVAUX.map(t => { const n = S.travaux[t.id] || 0, k = C.coutTravaux(n); return `<div class="rang">${icon(t.ic)}<div><b>${t.nom}</b> ${pip(n, TRAVAUX_MAX)}<small>${t.d} par niveau</small></div><div class="achats">${n >= TRAVAUX_MAX ? '<b class="plusv">Terminé</b>' : this.bAchat('travaux:' + t.id, k.or, k.pierres)}</div></div>`; }).join('')}</div>`;
-    else { const n = S.pierres; h = `<p class="txt">Pépin rachète tes pierres d’âme en trop. Le cours bouge avec le temps.</p><div class="fiche" style="margin-top:12px"><div class="l"><span>Cours du moment</span><b>1 pierre = ${pct(C.valeurPierres(10) / 10).replace(' %', '')} or</b></div><div class="l"><span>Tu en as</span><b>${fmt(n)}</b></div><div class="achats" style="margin-top:8px">${[10, 50, n].filter((v, i, a) => v > 0 && v <= n && a.indexOf(v) === i).map(v => `<button class="bt" data-a="change:${v}">${v === n ? 'Tout vendre' : 'Vendre ' + v} : +${fmt(C.valeurPierres(v))} or</button>`).join('') || '<span class="txt">Il t’en faut au moins 1.</span>'}</div></div><p class="txt" style="margin-top:12px">Pour en acheter, regarde les annonces ou va voir Oriane.</p>`; }
+    else { const n = S.pierres; h = `<p class="txt">Pépin rachète tes pierres d’âme en trop. Le cours bouge avec le temps.</p><div class="fiche" style="margin-top:12px"><div class="l"><span>Cours du moment</span><b>10 pierres = ${pieces(C.valeurPierres(10))}</b></div><div class="l"><span>Tu en as</span><b>${fmt(n)}</b></div><div class="achats" style="margin-top:8px">${[10, 50, n].filter((v, i, a) => v > 0 && v <= n && a.indexOf(v) === i).map(v => `<button class="bt" data-a="change:${v}">${v === n ? 'Tout vendre' : 'Vendre ' + v} : +${pieces(C.valeurPierres(v))}</button>`).join('') || '<span class="txt">Il t’en faut au moins 1.</span>'}</div></div><p class="txt" style="margin-top:12px">Pour en acheter, regarde les annonces ou va voir Oriane.</p>`; }
     return this.boutique('pepin', h, L);
   },
 
   // ----- Fortuna -----
   f_fortuna() {
     const S = G.save, loin = this.loinFortuna; const h = `<div class="roulette"><div class="bande" id="bande">${this.bandeHtml || `<p class="txt">${loin ? 'Tu peux ouvrir tes coffres ici.' : 'Choisis un coffre…'}</p>`}</div>${this.bandeHtml ? '<i class="repere"></i>' : ''}</div><div class="resultat" id="resultat">${this.resHtml || ''}</div>
-      <div class="coffres">${Object.entries(COFFRES).map(([k, C]) => `<div class="coffre" style="--c:${C.coul}">${icon('coffre')}<b>${C.nom}</b><small>Tu en as ${S.coffres[k]}</small><div class="chances">${Object.entries(C.chances).map(([r, p]) => `<span style="color:${RARETES[r].coul}">${RARETES[r].nom} ${pct(p)}</span>`).join('')}</div><button class="bt fort" data-a="tire:${k}" ${S.coffres[k] && !this.tirage ? '' : 'disabled'}>Ouvrir</button>${loin ? '' : this.bAchat('coffre:' + k, Commerce.prix(C.prix), 0, 'Acheter')}</div>`).join('')}</div><p class="txt" style="margin-top:10px">Épique ou mieux garanti dans ${PITIE - S.pitie} coffre${PITIE - S.pitie > 1 ? 's' : ''} au plus. On joue seulement avec l’or du jeu.</p>`;
+      <div class="coffres">${Object.entries(COFFRES).map(([k, C]) => `<div class="coffre" style="--c:${C.coul}">${icon('coffre')}<b>${C.nom}</b><small>Tu en as ${S.coffres[k]}</small><div class="chances">${Object.entries(C.chances).map(([r, p]) => `<span style="color:${RARETES[r].coul}">${RARETES[r].nom} ${pct(p)}</span>`).join('')}</div><button class="bt fort" data-a="tire:${k}" ${S.coffres[k] && !this.tirage ? '' : 'disabled'}>Ouvrir</button>${loin ? '' : this.bAchat('coffre:' + k, Commerce.prix(C.prix), 0, 'Acheter')}</div>`).join('')}</div><p class="txt" style="margin-top:10px">Épique ou mieux garanti dans ${PITIE - S.pitie} coffre${PITIE - S.pitie > 1 ? 's' : ''} au plus. On joue seulement avec l’argent du jeu.</p>`;
     return loin ? `<div style="width:min(640px,90vw)">${h}</div>` : this.boutique('fortuna', h);
   },
   ouvreCoffre(t) {
@@ -7773,7 +7797,7 @@ Object.assign(UI, {
   f_mireille() {
     const S = G.save, c = Commerce, b = (k, prix, act, pris, sur) => sur ? `<button class="bt petit fort" data-a="${act}">Retirer</button>` : pris ? `<button class="bt petit" data-a="${act}">Mettre</button>` : this.bAchat(act, c.prix(prix), 0);
     return `<div class="boutique"><aside><canvas id="essayage" width="300" height="400"></canvas><p class="dit">« ${esc(this.replique || '')} »</p><div class="purse">${coutHtml(S.or || .1, 0)}</div></aside><div class="etal"><h3 class="sous">Tenues <small style="font:inherit;font-family:'Alegreya Sans',sans-serif;font-size:14px;opacity:.75">(seulement l’apparence, tes statistiques ne changent pas)</small></h3><div class="liste moy">${Object.entries(TENUES).map(([k, t]) => `<div class="rang ${this.essai === k ? 'choisi' : ''}"><button class="pastille" style="background:${t.st.t[0]}" data-a="essaie:${k}" aria-label="Essayer ${esc(t.nom)}"></button><div><b>${t.nom}</b>${S.tenue === k ? '<small>Tu la portes</small>' : S.tenues.includes(k) ? '<small>À toi</small>' : ''}</div><div class="achats"><button class="bt petit" data-a="essaie:${k}">Essayer</button>${b(k, t.prix, 'tenue:' + k, S.tenues.includes(k), S.tenue === k)}</div></div>`).join('')}</div>
-      <h3 class="sous">Couleur de la cape <small>(${fmt(c.prix(PRIX_TEINTURE))} or chacune, il faut porter une cape)</small></h3><div class="achats">${TEINTURES.map(([h, n]) => `<button class="pastille ${S.teinture === h ? 'on' : ''}" style="background:${h}" data-a="teint:${h}" data-bulle="x:${n}${S.teintures.includes(h) ? ' (à toi)' : ''}" aria-label="${n}"></button>`).join('')}</div><label class="case" style="margin-top:12px"><input type="checkbox" id="cCasque" data-etat="casque" ${S.cacheCasque ? 'checked' : ''}> Cacher le casque</label></div></div>`;
+      <h3 class="sous">Couleur de la cape <small>(${pieces(c.prix(PRIX_TEINTURE))} chacune, il faut porter une cape)</small></h3><div class="achats">${TEINTURES.map(([h, n]) => `<button class="pastille ${S.teinture === h ? 'on' : ''}" style="background:${h}" data-a="teint:${h}" data-bulle="x:${n}${S.teintures.includes(h) ? ' (à toi)' : ''}" aria-label="${n}"></button>`).join('')}</div><label class="case" style="margin-top:12px"><input type="checkbox" id="cCasque" data-etat="casque" ${S.cacheCasque ? 'checked' : ''}> Cacher le casque</label></div></div>`;
   },
 
   // ----- Séléné : la constellation -----
@@ -7784,7 +7808,7 @@ Object.assign(UI, {
   },
 
   // ----- Trône -----
-f_roi() { const t = UI.trone || TRONES[0], M = MOBS[t.boss], r = Commerce.chef(t), trop = t.niv > G.save.niv + 2; return `<div style="width:min(440px,86vw);display:grid;gap:10px"><p style="margin:0">${t.d}</p><div class="fiche" style="margin:0"><div class="l"><span>Chef</span><b>${M.nom}</b></div><div class="l"><span>Niveau</span><b>${Commerce.nivChef(t)}</b></div><div class="l"><span>Butin</span><b>${t.id === 'roi' ? '3 objets' : '4 objets, dont un rare ou mieux'}, un coffre, une pluie d’or</b></div><div class="l"><span>Vaincu</span><b>${fmt(G.save.cpt['k_' + t.boss] || 0)} fois</b></div></div>${r ? '<b class="moinsv">Il est déjà là, derrière toi!</b>' : `<button class="bt fort" data-a="invoque:${t.id}">Invoquer ${coutHtml(0, t.prix)}</button>`}<p class="txt">${trop ? 'Attention : il est bien plus fort que toi pour l’instant.' : 'Conseil : prends un repas et un élixir avant.'}</p></div>`; },
+f_roi() { const t = UI.trone || TRONES[0], M = MOBS[t.boss], r = Commerce.chef(t), trop = t.niv > G.save.niv + 2; return `<div style="width:min(440px,86vw);display:grid;gap:10px"><p style="margin:0">${t.d}</p><div class="fiche" style="margin:0"><div class="l"><span>Chef</span><b>${M.nom}</b></div><div class="l"><span>Niveau</span><b>${Commerce.nivChef(t)}</b></div><div class="l"><span>Butin</span><b>${t.id === 'roi' ? '3 objets' : '4 objets, dont un rare ou mieux'}, un coffre, une pluie de pièces</b></div><div class="l"><span>Vaincu</span><b>${fmt(G.save.cpt['k_' + t.boss] || 0)} fois</b></div></div>${r ? '<b class="moinsv">Il est déjà là, derrière toi!</b>' : `<button class="bt fort" data-a="invoque:${t.id}">Invoquer ${coutHtml(0, t.prix)}</button>`}<p class="txt">${trop ? 'Attention : il est bien plus fort que toi pour l’instant.' : 'Conseil : prends un repas et un élixir avant.'}</p></div>`; },
 
   // ----- Lumi -----
   f_lumi() {
@@ -7796,7 +7820,7 @@ f_roi() { const t = UI.trone || TRONES[0], M = MOBS[t.boss], r = Commerce.chef(t
 
   // ----- répertoire : à quoi servent l'or et les pierres -----
   f_village() {
-    const S = G.save; return `<div style="width:min(720px,92vw)"><div class="deux"><div class="fiche" style="margin:0;--c:var(--or)"><h3>${icon('or')} ${fmt(S.or)} or</h3><p class="txt">Il vient des ennemis, des bashs et de tout ce que tu vends.</p></div><div class="fiche" style="margin:0;--c:#8ef3ff"><h3>${icon('pierre')} ${fmt(S.pierres)} pierres d’âme</h3><p class="txt">Elles tombent des ennemis, surtout des élites, et tu en gagnes en recyclant tes objets.</p></div></div>
+    const S = G.save; return `<div style="width:min(720px,92vw)"><div class="deux"><div class="fiche" style="margin:0;--c:var(--or)"><h3>${pieces(S.or, true)}</h3><p class="txt">Elles viennent des ennemis, des bashs et de tout ce que tu vends.<br>${PIECE} cuivres = 1 argent, ${PIECE} argents = 1 or.</p></div><div class="fiche" style="margin:0;--c:#8ef3ff"><h3>${icon('pierre')} ${fmt(S.pierres)} pierres d’âme</h3><p class="txt">Elles tombent des ennemis, surtout des élites, et tu en gagnes en recyclant tes objets.</p></div></div>
       <div class="liste haute" style="margin-top:12px">${[...PNJS, { id: 'lumi2', nom: 'Lumi', role: 'Ton esprit', ic: 'compagnon', pi: 'Le nourrir pour débloquer ses pouvoirs.' }, ...TRONES.map(t => ({ id: 'trone_' + t.id, nom: t.nom, role: 'Nv ' + t.niv + ' · ' + ZONES.find(z => z.id === t.zone).nom, ic: 'trone', pi: 'Invoquer ' + MOBS[t.boss].nom + ' (' + t.prix + ' pierres).', loin: S0(t) }))].map(p => `<div class="rang">${icon(p.ic)}<div><b>${p.nom}</b> <span class="txt">${p.role}</span>${p.or ? `<small><i class="puce o"></i>${p.or}</small>` : ''}${p.pi ? `<small><i class="puce p"></i>${p.pi}</small>` : ''}</div><button class="bt petit" data-a="va:${p.id}">${p.id === 'lumi2' ? 'Ouvrir' : p.loin ? 'Me guider' : 'Y aller'}</button></div>`).join('')}</div></div>`;
   }
 });
@@ -7826,7 +7850,7 @@ Object.assign(UI.A, {
 });
 
 // champs à remplir : on garde leur valeur quand la fenêtre se redessine
-document.addEventListener('input', (e) => { const k = e.target.dataset?.etat; if (!k) return; const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'casque') { G.save.cacheCasque = v; G.player.habille(); return; } if (k === 'hprix') { UI.hprix = Math.max(1, Math.round(+v || 1)); clearTimeout(UI._th); UI._th = setTimeout(() => UI.fen('pepin'), 700); return; } UI[k] = v; if (k === 'filtreH' || k === 'triH') UI.fen('pepin'); });
+document.addEventListener('input', (e) => { const k = e.target.dataset?.etat; if (!k) return; const v = e.target.type === 'checkbox' ? e.target.checked : e.target.value; if (k === 'casque') { G.save.cacheCasque = v; G.player.habille(); return; } if (k === 'hprix') { { const L = ['or', 'argent', 'cuivre'].map(u => Math.max(0, Math.round(+$('#hpr' + u)?.value || 0))); UI.hprix = Math.max(1, enCuivres(...L)); } clearTimeout(UI._th); UI._th = setTimeout(() => UI.fen('pepin'), 700); return; } UI[k] = v; if (k === 'filtreH' || k === 'triH') UI.fen('pepin'); });
 
 </script>
 <script>
@@ -8010,6 +8034,7 @@ const Ecran = {
   projette(x, y, z) { const v = this.v.set(x, y, z).project(G.camera); return v.z > 1 || v.z < -1 ? null : { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }; },
   echelle(o) { return innerHeight / (2 * Math.tan(G.camera.fov * Math.PI / 360)) / Math.max(1, G.camera.position.distanceTo(this.v.set(o.x, o.y, o.z))); },
   nombre(o, txt, coul, e = 1, crit) { if (this.nombres.length > 90) this.nombres.shift(); this.nombres.push({ x: o.x + rand(-.5, .5), y: (o.y ?? 0) + (o.haut || 2.3) + rand(-.2, .3), z: o.z + rand(-.4, .4), dx: rand(-26, 26), txt, coul, e, crit, t: 0 }); },
+  monnaie(o, n) { this.nombre(o, '', '#fff', .85); this.nombres[this.nombres.length - 1].mon = decoupe(n).filter(p => p[1]); }, // pièces ramassées
   icone(nom, x, y, t, coul, al = 1) { // petite icône ronde au-dessus d'un marchand
     const P = (this._ic ||= {})[nom] ||= [...(ICONS[nom] || '').matchAll(/ d="([^"]+)"/g)].map(m => new Path2D(m[1])), c = this.x; c.save(); c.globalAlpha = al; c.fillStyle = 'rgba(11,33,43,.86)'; c.strokeStyle = coul; c.lineWidth = 2; c.beginPath(); c.arc(x, y, t * .72, 0, TAU); c.fill(); c.stroke(); c.translate(x - t / 2, y - t / 2); c.scale(t / 512, t / 512); c.fillStyle = coul; for (const p of P) c.fill(p); c.restore();
   },
@@ -8033,7 +8058,10 @@ const Ecran = {
     }
     if (!G.dungeon) for (const n of Monde.panneaux) if (dist2(n, P) < 11) { const p = this.projette(n.x, n.y + 3.3, n.z); if (p) this.ecrit(n.txt, p.x, p.y, '#ffe9c0', 15, 700, clamp(2.4 - dist2(n, P) / 5, 0, 1)); }
     { const p = this.projette(P.x, P.y + (P.surMonture ? 3.9 : 2.75), P.z); if (p) { this.ecrit(G.save.nom, p.x, p.y, '#ffffff', 14, 700); if (G.save.titre) this.ecrit('« ' + G.save.titre + ' »', p.x, p.y - 16, '#ffd9a8', 13, 700); } }
-    for (let i = this.nombres.length - 1; i >= 0; i--) { const n = this.nombres[i]; n.t += dt; const k = n.t / (n.crit ? 1.05 : .85); if (k >= 1) { this.nombres.splice(i, 1); continue; } const p = this.projette(n.x, n.y, n.z); if (!p) continue; const saut = 1 + Math.max(0, .22 - k) * (n.crit ? 4 : 2); this.ecrit(n.txt, p.x + n.dx * k, p.y - 58 * (1 - (1 - k) ** 2), n.coul, Math.round(21 * n.e * saut), 900, Math.min(1, (1 - k) * 2.6), 4); }
+    for (let i = this.nombres.length - 1; i >= 0; i--) { const n = this.nombres[i]; n.t += dt; const k = n.t / (n.crit ? 1.05 : .85); if (k >= 1) { this.nombres.splice(i, 1); continue; } const p = this.projette(n.x, n.y, n.z); if (!p) continue; const saut = 1 + Math.max(0, .22 - k) * (n.crit ? 4 : 2); const X = p.x + n.dx * k, Y = p.y - 58 * (1 - (1 - k) ** 2), px = Math.round(21 * n.e * saut), al = Math.min(1, (1 - k) * 2.6);
+      if (!n.mon) { this.ecrit(n.txt, X, Y, n.coul, px, 900, al, 4); continue; }
+      c.font = `900 ${px}px "Alegreya Sans", sans-serif`; const R = px * .36, L = n.mon.map(([u, v], j) => [u, (j ? '' : '+') + v, c.measureText((j ? '' : '+') + v).width]); let x = X - L.reduce((a, q) => a + q[2] + R * 2 + 9, 0) / 2;
+      for (const [u, t, w] of L) { this.ecrit(t, x + w / 2, Y, COUL_PIECE[u], px, 900, al, 4); x += w + 3 + R; c.beginPath(); c.arc(x, Y - px * .32, R, 0, TAU); c.fillStyle = COUL_PIECE[u]; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(9,26,34,.85)'; c.stroke(); c.beginPath(); c.arc(x, Y - px * .32, R * .52, 0, TAU); c.lineWidth = 1.4; c.strokeStyle = 'rgba(60,30,10,.4)'; c.stroke(); x += R + 6; } }
     c.font = '700 14px "Alegreya Sans", sans-serif';
     for (let i = this.bulles.length - 1; i >= 0; i--) { const b = this.bulles[i]; b.t -= dt; if (b.t <= 0 || b.o.vivant === false) { this.bulles.splice(i, 1); continue; } if (dist2(b.o, P) > 26 || b.o.cache) continue; const p = this.projette(b.o.x, b.o.y + (b.o.haut || 2.4) + .9, b.o.z); if (!p) continue;
       const mots = b.txt.split(' '), L = ['']; for (const m of mots) { if ((L[L.length - 1] + m).length > 24 && L[L.length - 1]) L.push(''); L[L.length - 1] += (L[L.length - 1] ? ' ' : '') + m; }
