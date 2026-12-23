@@ -7625,7 +7625,7 @@ class Donjon {
   get butPorte() { return Math.ceil(this.total * .8); }
   maj(dt) {
     const P = G.player, th = this.th; if (this.etat === 'jeu') this.t += dt; if ((this._tf = (this._tf || 0) - dt) <= 0) { this._tf = .16; this.champ(); }
-    if ((this._tn = (this._tn || 0) - dt) <= 0) { this._tn = .25; let n = 0, s = 0; for (const m of G.mobs) if (m.vivant) { if (m.compte) n++; if (m.etat === 'chasse') s++; } this.tues = this.total - n; this.suivent = s; this.verifie(); if (s) for (const m of G.mobs) if (m.vivant && m.etat === 'repos' && m !== this.boss) for (const o of G.mobs) if (o.vivant && o.etat === 'chasse' && o !== this.boss && dist2(o, m) < 7 && this.voit(o, m)) { m.reveille(P); break; } } // la troupe qui te suit réveille ceux que tu as dépassés
+    if ((this._tn = (this._tn || 0) - dt) <= 0) { this._tn = .25; let n = 0, s = 0; for (const m of G.mobs) if (m.vivant) { if (m.compte) n++; if (m.etat === 'chasse') s++; } this.tues = this.total - n; this.suivent = s; this.verifie(); if (s) for (const m of G.mobs) if (m.vivant && m.etat === 'repos' && m !== this.boss) for (const o of G.mobs) if (o.vivant && o.etat === 'chasse' && o !== this.boss && dist2(o, m) < 10 && (dist2(o, m) < 5 || this.voit(o, m))) { m.reveille(P); break; } } // la troupe qui te suit réveille ceux que tu as dépassés
     this.meilleur = Math.max(this.meilleur, Combat.bash.n); const B = this.boss; this.enBoss = B?.vivant && B.etat === 'chasse' || this.gardien?.vivant && this.gardien.etat === 'chasse';
     const b = this.barriere; if (b.ouverte && b.k < 1) { b.k = Math.min(1, b.k + dt * .9); this.mBar.material.uniforms.k.value = b.k; if (b.k >= 1) this.mBar.visible = false; }
     // lumières : les flammes les plus proches éclairent vraiment
