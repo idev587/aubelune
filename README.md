@@ -7,8 +7,8 @@ Jeu de rôle 3D solo dans le navigateur, dans le style des MMORPG à l'ancienne 
 ## Touches
 
 - W A S D : bouger, Shift : sprint, Espace : sauter
-- Tab : cibler, chiffres : compétences
-- M : carte et téléporteurs, I : sac, V : marchands
+- Tab : cibler, 1 à 0 : barre du bas, clic droit : utiliser une potion ou un boost
+- K : compétences, T : talents, B : sac, M : carte et téléporteurs, V : marchands
 
 ## Crédits
 
