@@ -1,6 +1,6 @@
 # Aubelune
 
-Jeu de rôle 3D solo dans le navigateur, dans le style des MMORPG à l'ancienne : un Berserker explore un monde ouvert, regroupe les ennemis pour les frapper en zone, ramasse du butin et améliore ses armures.
+Jeu de rôle 3D solo dans le navigateur, dans le style des MMORPG à l'ancienne : un Berserker explore un monde ouvert et sept autres mondes (jungle des dinosaures, pays des bonbons, royaume sous-marin, vallée des samouraïs, cité mécanique, îles du ciel, cauchemars), du niveau 1 à 100, regroupe les ennemis pour les frapper en zone, ramasse du butin et améliore ses armures.
 
 **Jouer : https://idev587.github.io/aubelune/**
 
