@@ -12,6 +12,6 @@ Jeu de rôle 3D solo dans le navigateur, dans le style des MMORPG à l'ancienne 
 
 ## Crédits
 
-- Modèles 3D : KayKit, par Kay Lousberg (CC0)
+- Modèles 3D : KayKit, par Kay Lousberg (CC0); créatures, nature et animations de combat : Quaternius (CC0)
 - Icônes : game-icons.net (CC BY 3.0)
 - Moteur 3D : Three.js (MIT)
